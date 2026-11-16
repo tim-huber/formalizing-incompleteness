@@ -63,8 +63,9 @@ This is adoption of useful standards, not certification of full CSLib compliance
 - **Independent mathematical review:** the contribution guide defines the review
   questions. Automated checks cannot answer them, and this standards pass is not
   an independent review of all 148 research modules.
-- **Hosted validation:** the workflow has been added and can be checked locally;
-  a successful GitHub run must be established after publication.
+- **Hosted validation:** the [Check workflow](https://github.com/tim-huber/formalizing-incompleteness/actions/workflows/check.yml)
+  validates the teaching and research packages on separate Linux runners, plus
+  repository hygiene. Its run history records the result for each pushed revision.
 
 Original project code is licensed under [Apache-2.0](../LICENSE). Upstream license
 notices remain intact, and locally modified vendor files carry modification notices.
