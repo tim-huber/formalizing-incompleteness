@@ -1,0 +1,21 @@
+name = "vibemath_foundation"
+version = "0.1.0"
+defaultTargets = ["Research"]
+
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "fbcfee52cb4a892087fa978366282a9ebd844f29"
+
+[[lean_lib]]
+name = "Research"
+
+[[require]]
+name = "lean4lean"
+path = "vendor/lean4lean"
+
+# Both libraries use Batteries. Align it explicitly with Foundation/Mathlib.
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "66e469188fe07963e5cf666c7d4433f45b8131c5"

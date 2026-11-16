@@ -1,0 +1,6 @@
+name = "vibemath"
+version = "0.1.0"
+defaultTargets = ["VibeMath"]
+
+[[lean_lib]]
+name = "VibeMath"

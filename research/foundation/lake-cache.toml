@@ -1,0 +1,6 @@
+# Read-only cache service used by the pinned Foundation project's Justfile.
+[[cache.service]]
+name = "ffl"
+kind = "s3"
+artifactEndpoint = "https://cache.formalizedformallogic.org/artifacts"
+revisionEndpoint = "https://cache.formalizedformallogic.org/revisions"

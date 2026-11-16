@@ -1,0 +1,13 @@
+title = "Formalizing Incompleteness source and history scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reproducible dependency/build caches and Git metadata"
+paths = [
+  '''(^|/)\.lake/''',
+  '''(^|/)\.git/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)__pycache__/''',
+]

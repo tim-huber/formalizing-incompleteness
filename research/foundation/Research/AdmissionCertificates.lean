@@ -1,0 +1,125 @@
+import Research.FiniteAdmission
+import Research.DeclarationCoding
+import Research.TraceComputability
+
+/-!
+Exact numerical certificates for the completed safe declaration rules.
+Both the declared type and the body are checked in the preceding environment.
+-/
+
+open Lean4Lean
+
+namespace VibeMath.Research.AdmissionCertificates
+
+open CoreSteps FiniteCertificates FiniteAdmission
+
+deriving instance DecidableEq for VConstVal
+
+instance (ci : VConstVal) : Decidable (DeclarationPolicy.AllowedAxiom ci) :=
+  inferInstanceAs (Decidable (ci = DeclarationPolicy.propExtAxiom ∨
+    ci = DeclarationPolicy.choiceAxiom ∨ ci = DeclarationPolicy.quotSoundAxiom))
+
+abbrev Certificate := VLevel × Nat × Nat
+
+def headerJudgment (ci : VConstVal) (level : VLevel) : Judgment :=
+  ⟨ci.uvars, [], ci.type, ci.type, .sort level⟩
+
+def bodyJudgment (ci : VDefVal) : Judgment :=
+  ⟨ci.uvars, [], ci.value, ci.value, ci.type⟩
+
+def header (objects : List VObject) (ci : VConstVal) (c : Certificate) : Bool :=
+  TraceCertificates.checkCode objects (headerJudgment ci c.1) c.2.1
+
+def body (objects : List VObject) (ci : VDefVal) (c : Certificate) : Bool :=
+  TraceCertificates.checkCode objects (bodyJudgment ci) c.2.2
+
+def check (objects : List VObject) (d : VDecl) (c : Certificate) : Bool :=
+  match d with
+  | .axiom ci => decide (DeclarationPolicy.AllowedAxiom ci) && header objects ci c
+  | .def ci | .opaque ci | .example ci => header objects ci.toVConstVal c && body objects ci c
+  | .quot => decide (lookupConstant objects ``Eq = some eqConst)
+  | .induct _ | .mutualDef _ => false
+
+def Prerequisites (env : VEnv) : VDecl → Prop
+  | .axiom ci => DeclarationPolicy.AllowedAxiom ci ∧ ci.toVConstant.WF env
+  | .def ci | .opaque ci | .example ci =>
+      ci.toVConstant.WF env ∧ env.HasType ci.uvars [] ci.value ci.type
+  | .quot => env.QuotReady
+  | .induct _ | .mutualDef _ => False
+
+theorem header_correct (objects : List VObject) (ci : VConstVal) :
+    (∃ c, header objects ci c = true) ↔ ci.toVConstant.WF (environment objects) := by
+  constructor
+  · rintro ⟨⟨level, code, unused⟩, h⟩
+    exact ⟨level, (TraceCertificates.numerical_certificate_iff objects (headerJudgment ci level)).mp
+      ⟨code, h⟩⟩
+  · rintro ⟨level, ht⟩
+    obtain ⟨code, hcode⟩ := (TraceCertificates.numerical_certificate_iff objects
+      (headerJudgment ci level)).mpr ht
+    exact ⟨(level, code, 0), hcode⟩
+
+theorem definition_correct (objects : List VObject) (ci : VDefVal) :
+    (∃ c, header objects ci.toVConstVal c = true ∧ body objects ci c = true) ↔
+      ci.toVConstant.WF (environment objects) ∧
+      (environment objects).HasType ci.uvars [] ci.value ci.type := by
+  constructor
+  · rintro ⟨c, ht, hv⟩
+    exact ⟨(header_correct objects ci.toVConstVal).mp ⟨c, ht⟩,
+      (TraceCertificates.numerical_certificate_iff objects (bodyJudgment ci)).mp ⟨c.2.2, hv⟩⟩
+  · rintro ⟨ht, hv⟩
+    obtain ⟨⟨level, typeCode, unused⟩, ht⟩ := (header_correct objects ci.toVConstVal).mpr ht
+    obtain ⟨valueCode, hv⟩ :=
+      (TraceCertificates.numerical_certificate_iff objects (bodyJudgment ci)).mpr hv
+    exact ⟨(level, typeCode, valueCode), ht, hv⟩
+
+theorem check_correct (objects : List VObject) (d : VDecl) :
+    (∃ c, check objects d c = true) ↔ Prerequisites (environment objects) d := by
+  cases d with
+  | «axiom» ci =>
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq, exists_and_left, Prerequisites]
+    exact and_congr_right fun _ => header_correct objects ci
+  | «def» ci => simpa [check, Prerequisites] using definition_correct objects ci
+  | «opaque» ci => simpa [check, Prerequisites] using definition_correct objects ci
+  | «example» ci => simpa [check, Prerequisites] using definition_correct objects ci
+  | quot => simp [check, Prerequisites, VEnv.QuotReady, environment]
+  | induct d => simp [check, Prerequisites]
+  | mutualDef ds => simp [check, Prerequisites]
+
+theorem step_sound {objects objects' : List VObject} {d : VDecl} {c : Certificate}
+    (hc : check objects d c = true) (hu : update objects d = some objects') :
+    SafeAdmission.Step (environment objects) d (environment objects') := by
+  have hp := (check_correct objects d).mp ⟨c, hc⟩
+  cases d with
+  | «axiom» ci =>
+    exact .admitAxiom hp.1 hp.2 (by rw [← addConstant_correct, show addConstant objects ci.name ci.toVConstant = some objects' from hu]; rfl)
+  | «def» ci =>
+    obtain ⟨middle, hm, rfl⟩ := Option.map_eq_some_iff.mp hu
+    rw [equation_environment]
+    exact .definition hp.1 hp.2 (by rw [← addConstant_correct, hm]; rfl)
+  | «opaque» ci =>
+    exact .admitOpaque hp.1 hp.2 (by rw [← addConstant_correct, show addConstant objects ci.name ci.toVConstant = some objects' from hu]; rfl)
+  | «example» ci =>
+    have : objects = objects' := Option.some.inj hu
+    subst objects'
+    exact .checkExample hp.1 hp.2
+  | quot =>
+    exact .quotient hp (by rw [← addQuotient_correct, show addQuotient objects = some objects' from hu]; rfl)
+  | induct d => exact False.elim hp
+  | mutualDef ds => exact False.elim hp
+
+theorem step_complete {objects : List VObject} {d : VDecl} {env' : VEnv}
+    (h : SafeAdmission.Step (environment objects) d env') :
+    ∃ c objects', check objects d c = true ∧ update objects d = some objects' ∧
+      environment objects' = env' := by
+  have hp : Prerequisites (environment objects) d := by
+    cases h with
+    | admitAxiom ha ht _ => exact ⟨ha, ht⟩
+    | definition ht hv _ => exact ⟨ht, hv⟩
+    | admitOpaque ht hv _ => exact ⟨ht, hv⟩
+    | checkExample ht hv => exact ⟨ht, hv⟩
+    | quotient hq _ => exact hq
+  obtain ⟨c, hc⟩ := (check_correct objects d).mpr hp
+  obtain ⟨os, hu, he⟩ := realize_step h
+  exact ⟨c, os, hc, hu, he⟩
+
+end VibeMath.Research.AdmissionCertificates

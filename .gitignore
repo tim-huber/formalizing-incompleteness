@@ -1,0 +1,22 @@
+# Lean dependencies and generated builds (at any package depth).
+.lake/
+
+# Local presentation experiments and editor/OS caches.
+/outputs/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+
+# Local credentials; examples may be committed intentionally.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
