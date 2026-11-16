@@ -12,8 +12,10 @@ namespace VibeMath.Research.ConstantBatch
 
 open FiniteCertificates
 
+/-- A constant name paired with its universe-parameter count and type, before admission. -/
 abbrev Entry := Lean.Name × VConstant
 
+/-- Convert the ordered header manifest into constant objects without adding equations. -/
 def objects (entries : List Entry) : List VObject :=
   entries.map fun (name, header) => .const name header
 

@@ -19,6 +19,7 @@ open FFL FFL.FirstOrder Lean4Lean
 
 namespace VibeMath.Research.KernelChecks
 
+/-- Decode core universes into native Lean universes, naming numerical parameters `u.i`. -/
 def nativeLevel : VLevel → Lean.Level
   | .zero => .zero
   | .succ u => .succ (nativeLevel u)
@@ -26,6 +27,8 @@ def nativeLevel : VLevel → Lean.Level
   | .imax u v => .imax (nativeLevel u) (nativeLevel v)
   | .param i => .param (.num `u i)
 
+/-- Decode core expressions into native Lean syntax, preserving de Bruijn indices and using default
+binder annotations for native checking. -/
 def nativeExpr : VExpr → Lean.Expr
   | .bvar i => .bvar i
   | .sort u => .sort (nativeLevel u)
@@ -92,6 +95,8 @@ elab "coreExpression% " t:term : term => do
   let e ← unsafe Lean.Elab.Term.evalTerm VExpr (Lean.mkConst ``VExpr) t
   return nativeExpr e
 
+/-- Arithmetic fixture asserting that every number has a successor witness expressed with addition
+by one. -/
 def successorWitness : ArithmeticSentence :=
   .all (.exs (.rel .eq ![.bvar 0, .func .add ![.bvar 1, .func .one ![]]]))
 
@@ -103,6 +108,8 @@ theorem successor_proof : arithmetic% successorWitness := by
   intro n
   exact ⟨n + 1, rfl⟩
 
+/-- Arithmetic fixture `∀ n, 0 < n ∨ n * 1 = 0`, exercising order, multiplication, and disjunction
+translation. -/
 def orderOrZero : ArithmeticSentence :=
   .all (.or (.rel .lt ![.func .zero ![], .bvar 0])
     (.rel .eq ![.func .mul ![.bvar 0, .func .one ![]], .func .zero ![]]))
@@ -116,6 +123,7 @@ theorem order_proof : arithmetic% orderOrZero := by
   · exact Or.inr (by simp [h])
   · exact Or.inl (Nat.pos_of_ne_zero h)
 
+/-- Arithmetic fixture `True ∧ (False ∨ ¬(1 < 0))` for connective and negated-relation translation. -/
 def logicalConnectives : ArithmeticSentence :=
   .and .verum (.or .falsum (.nrel .lt ![.func .one ![], .func .zero ![]]))
 
@@ -130,38 +138,54 @@ meaning, rather than asserting a false syntactic equality with Lean's Not. -/
 theorem negated_successor_shape :
     (arithmetic% (∼successorWitness)) ↔ (∃ n : Nat, ∀ m : Nat, ¬ m = n + 1) := Iff.rfl
 
+/-- The one-variable formula `x = x`, used to isolate the generated induction proof term. -/
 def selfEquality : Semisentence ℒₒᵣ 1 := .rel .eq ![.bvar 0, .bvar 0]
 
 private def reflProof (n : VExpr) : VExpr :=
   .app (.app (.const ``Eq.refl [.succ .zero]) LeanSyntax.natType) n
 
-private def selfEqualityStep : VExpr :=
-  .lam LeanSyntax.natType (.lam (LeanSyntax.formula selfEquality)
-    (reflProof (.app Induction.succExpr (.bvar 1))))
-
 theorem induction_step_shape :
     (coreExpression% (Induction.stepType (Induction.arithmeticMotive selfEquality))) ↔
       (∀ n : Nat, n = n → Nat.succ n = Nat.succ n) := Iff.rfl
 
-/-- The emitted proof is literally the recursor application constructed in
-Induction.lean. Its expected proposition is written independently in Lean. -/
-theorem generated_induction_proof : ∀ n : Nat, n = n :=
-  coreExpression% (Induction.inductionTerm (Induction.arithmeticMotive selfEquality)
-    (reflProof Induction.zeroExpr) selfEqualityStep)
+/-- The arithmetic predicate `0 + n = n`, with the induction variable at index zero. -/
+def leftZeroAddition : Semisentence ℒₒᵣ 1 :=
+  .rel .eq ![.func .add ![.func .zero ![], .bvar 0], .bvar 0]
 
-def parameterizedEquality : Semisentence ℒₒᵣ 2 :=
-  .rel .eq ![.func .add ![.bvar 0, .bvar 1], .func .add ![.bvar 0, .bvar 1]]
+private def congrSuccProof (a b h : VExpr) : VExpr :=
+  .app (.app (.app (.app (.app (.app
+    (.const ``congrArg [.succ .zero, .succ .zero]) LeanSyntax.natType)
+    LeanSyntax.natType) a) b) Induction.succExpr) h
 
-private def parameterizedEqualityProof : VExpr :=
+private def leftZeroStep : VExpr :=
+  .lam LeanSyntax.natType (.lam (LeanSyntax.formula leftZeroAddition)
+    (congrSuccProof (LeanSyntax.binary ``Nat.add Induction.zeroExpr (.bvar 1))
+      (.bvar 1) (.bvar 0)))
+
+/-- Check an emitted induction proof against the independently written native proposition.
+Unlike a reflexive equality, the successor case consumes the induction hypothesis. -/
+theorem generated_induction_proof : ∀ n : Nat, 0 + n = n :=
+  coreExpression% (Induction.inductionTerm (Induction.arithmeticMotive leftZeroAddition)
+    (reflProof Induction.zeroExpr) leftZeroStep)
+
+/-- The induction predicate `a + (0 + n) = a + n`, with parameter `a` at index one. -/
+def parameterizedAddition : Semisentence ℒₒᵣ 2 :=
+  .rel .eq ![.func .add ![.bvar 1, .func .add ![.func .zero ![], .bvar 0]],
+    .func .add ![.bvar 1, .bvar 0]]
+
+private def parameterizedAdditionProof : VExpr :=
   .lam LeanSyntax.natType
-    (Induction.inductionTerm (ParameterizedInduction.arithmeticMotive parameterizedEquality)
-      (reflProof (LeanSyntax.binary ``Nat.add Induction.zeroExpr (.bvar 0)))
-      (.lam LeanSyntax.natType (.lam (LeanSyntax.formula parameterizedEquality)
-        (reflProof (LeanSyntax.binary ``Nat.add
-          (.app Induction.succExpr (.bvar 1)) (.bvar 2))))))
+    (Induction.inductionTerm (ParameterizedInduction.arithmeticMotive parameterizedAddition)
+      (reflProof (.bvar 0))
+      (.lam LeanSyntax.natType (.lam (LeanSyntax.formula parameterizedAddition)
+        (congrSuccProof
+          (LeanSyntax.binary ``Nat.add (.bvar 2)
+            (LeanSyntax.binary ``Nat.add Induction.zeroExpr (.bvar 1)))
+          (LeanSyntax.binary ``Nat.add (.bvar 2) (.bvar 1)) (.bvar 0)))))
 
-theorem generated_parameterized_induction : ∀ a n : Nat, n + a = n + a :=
-  coreExpression% parameterizedEqualityProof
+/-- Check that induction preserves a free arithmetic parameter as well as its hypothesis. -/
+theorem generated_parameterized_induction : ∀ a n : Nat, a + (0 + n) = a + n :=
+  coreExpression% parameterizedAdditionProof
 
 private def existentialProof : VExpr :=
   ExistentialRules.existsIntroTerm (Induction.arithmeticMotive selfEquality)

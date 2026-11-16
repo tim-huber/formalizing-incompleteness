@@ -16,14 +16,22 @@ namespace VibeMath.Research.CoreCertificates
 
 open CoreSteps
 
+/-- An inference-rule instance together with its universe bound and local context; its premises and
+conclusion are computed from this data. -/
 structure Step where
+  /-- Number of available universe parameters for this inference step. -/
   universes : Nat
+  /-- Local variable types in newest-binder-first order. -/
   context : List VExpr
+  /-- The rule constructor and explicit expression data determining this step. -/
   rule : Rule
   deriving DecidableEq
 
+/-- Compute the judgment concluded by the rule in its stored context. -/
 def Step.conclusion (s : Step) : Judgment := s.rule.conclusion s.universes s.context
+/-- Compute the ordered list of judgments required by the rule. -/
 def Step.premises (s : Step) : List Judgment := s.rule.premises s.universes s.context
+/-- The rule's non-premise obligations, such as environment membership and universe well-formedness. -/
 def Step.Conditions (env : VEnv) (s : Step) : Prop :=
   s.rule.Conditions env s.universes s.context
 
@@ -34,6 +42,8 @@ theorem Step.sound {env : VEnv} (s : Step) (h : s.Conditions env)
     (premises : ∀ j ∈ s.premises, j.Holds env) : s.conclusion.Holds env :=
   s.rule.sound h premises
 
+/-- A finite derivation candidate with at most three children per node; validity checks the required
+arity and premise order. -/
 inductive Tree where
   | leaf (step : Step)
   | one (step : Step) (child : Tree)
@@ -41,9 +51,11 @@ inductive Tree where
   | three (step : Step) (first second third : Tree)
   deriving DecidableEq
 
+/-- The root step's conclusion, independently of whether the tree is valid. -/
 def Tree.conclusion : Tree → Judgment
   | .leaf s | .one s _ | .two s _ _ | .three s _ _ _ => s.conclusion
 
+/-- Every node satisfies its side conditions and its children prove exactly its ordered premises. -/
 def Tree.Valid (env : VEnv) : Tree → Prop
   | .leaf s => s.Conditions env ∧ s.premises = []
   | .one s t => s.Conditions env ∧ s.premises = [t.conclusion] ∧ t.Valid env
@@ -107,6 +119,7 @@ theorem Tree.sound {env : VEnv} (t : Tree) (h : t.Valid env) : t.conclusion.Hold
     subst j
     exact ihv h.2.2.2.2
 
+/-- A judgment is the conclusion of some finite valid derivation tree. -/
 def Certified (env : VEnv) (j : Judgment) : Prop :=
   ∃ t : Tree, t.Valid env ∧ t.conclusion = j
 
@@ -166,6 +179,7 @@ theorem complete {env : VEnv} {U : Nat} {Γ : List VExpr} {a b ty : VExpr}
   | @extra df us Γ hd hu hl =>
     exact leaf_certificate ⟨U, Γ, .equation df us⟩ ⟨hd, hu, hl⟩ rfl
 
+/-- Decide tree validity using decidable membership in the environment's equation relation. -/
 def check (env : VEnv) [DecidablePred env.defeqs] (t : Tree) : Bool := decide (t.Valid env)
 
 theorem check_iff (env : VEnv) [DecidablePred env.defeqs] (t : Tree) :

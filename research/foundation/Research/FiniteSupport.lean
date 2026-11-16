@@ -20,6 +20,8 @@ theorem hasObjects_append (env : VEnv) (left right : List VObject) :
   | nil => simp [VEnv.HasObjects]
   | cons object rest ih => cases object <;> simp [VEnv.HasObjects, ih, and_assoc]
 
+/-- The claim depends on finitely many observations of `env`, and holds in every environment
+containing those observations. -/
 def Supported (env : VEnv) (claim : VEnv → Prop) : Prop :=
   ∃ objects : List VObject, env.HasObjects objects ∧
     ∀ other, other.HasObjects objects → claim other
@@ -77,11 +79,15 @@ theorem typing_supported {env : VEnv} {U : Nat} {Γ : List VExpr} {proof type : 
     (h : env.HasType U Γ proof type) :
     Supported env (fun other => other.HasType U Γ proof type) := equality_supported h
 
+/-- Every constant and equation of the environment occurs at some stage; different observations may
+occur at different stages. -/
 structure CoveredBy (env : VEnv) (stages : Nat → VEnv) : Prop where
   constants : ∀ name ci, env.constants name = some ci →
     ∃ stage, (stages stage).constants name = some ci
   equations : ∀ equation, env.defeqs equation → ∃ stage, (stages stage).defeqs equation
 
+/-- Every two stages embed into a common later choice of stage; the index need not exceed either
+original index. -/
 def Directed (stages : Nat → VEnv) : Prop :=
   ∀ i j, ∃ k, stages i ≤ stages k ∧ stages j ≤ stages k
 

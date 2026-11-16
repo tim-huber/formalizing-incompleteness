@@ -10,10 +10,13 @@ namespace VibeMath.Research.NatBelowInstances
 open NatBelowDefinition (number below)
 open NatBelowReduction (motiveType zero)
 
+/-- The universe `max 1 u` of a history for results in universe `u`. -/
 def level (u : VLevel) : VLevel := .max (.succ .zero) u
 
+/-- Apply `Nat.below` at the supplied universe, motive, and natural-number index. -/
 def application (u : VLevel) (m n : VExpr) : VExpr := .app (.app (.const ``Nat.below [u]) m) n
 
+/-- Form a product of a new result in universe `u` and its preceding history in `max 1 u`. -/
 def product (u : VLevel) (A B : VExpr) : VExpr := .app (.app (.const ``PProd [u, level u]) A) B
 
 variable {env : VEnv}
@@ -67,6 +70,7 @@ theorem succ_rule {U : Nat} {Γ : List VExpr} {u : VLevel} {m n : VExpr}
     NatBelowDefinition.level, NatRecursorReduction.successor, VExpr.instL, VLevel.inst,
     VExpr.subst, VExpr.Subst.cons] using out
 
+/-- The explicit primitive-recursive expansion of `Nat.below` at an arbitrary universe and motive. -/
 def computation (u : VLevel) (m n : VExpr) : VExpr :=
   NatRecursorReduction.recursorAt (.succ (level u)) (.lam number (.sort (level u)))
     (.const ``PUnit [level u])

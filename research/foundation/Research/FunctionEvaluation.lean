@@ -12,22 +12,34 @@ namespace VibeMath.Research.FunctionEvaluation
 
 open FunctionSpace BetaTyping
 
+/-- The universe `imax u v` of the dependent function space being quotiented. -/
 def level : VLevel := .imax (.param 0) (.param 1)
+/-- The quotient of dependent functions by pointwise equality, in the domain/family context. -/
 def quotientBinder : VExpr := QuotientReduction.quotient level
   (function (.bvar 1) (.bvar 0)) (relation (.param 1) (.bvar 1) (.bvar 0))
+/-- Newest-first context containing an evaluation argument, a quotient class, the codomain family,
+and its domain. -/
 def context : List VExpr := .bvar 2 :: quotientBinder :: FunctionSpace.context
 
+/-- The dependent function type lifted to the evaluation context. -/
 def functions : VExpr := function (.bvar 3) (.bvar 2)
+/-- Pointwise equality of dependent functions in the evaluation context. -/
 def equivalence : VExpr := relation (.param 1) (.bvar 3) (.bvar 2)
+/-- Evaluate a function representative at the argument already present in the context. -/
 def evaluate : VExpr := .lam functions (.app (.bvar 0) (.bvar 1))
+/-- Extend the evaluation context by two representatives and a proof that they agree pointwise. -/
 def respectContext : List VExpr :=
   .app (.app (equivalence.liftN 2) (.bvar 1)) (.bvar 0) :: functions.lift :: functions :: context
 
+/-- Show evaluation respects the quotient relation by applying the pointwise equality proof at the
+selected argument. -/
 def respect : VExpr := .lam functions (.lam functions.lift
   (.lam (.app (.app (equivalence.liftN 2) (.bvar 1)) (.bvar 0)) (.app (.bvar 0) (.bvar 3))))
 
+/-- Lift representative evaluation through the quotient using the explicit respect proof. -/
 def body : VExpr := QuotientReduction.liftOn level (.param 1) functions equivalence
   (.app (.bvar 2) (.bvar 0)) evaluate respect (.bvar 1)
+/-- Abstract the quotient class and argument to obtain the function-valued quotient evaluator. -/
 def evaluator : VExpr := .lam quotientBinder (.lam (.bvar 2) body)
 
 variable {env : VEnv}

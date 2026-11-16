@@ -19,27 +19,40 @@ namespace VibeMath.Research.NatAdmission
 
 open VEnv
 
+/-- The core header of `Nat`, a type with no universe parameters. -/
 def natConstant : VConstant := vconst(Type)
+/-- The core header of `Nat.zero`, a closed natural number. -/
 def zeroConstant : VConstant := vconst(Nat)
+/-- The core header of `Nat.succ`, a function from naturals to naturals. -/
 def succConstant : VConstant := vconst(Nat → Nat)
+/-- Universe count and core type of native `Nat.rec`; this records its signature, not an admission
+proof. -/
 def recConstant : VConstant := vconst(type_of% @Nat.rec)
 
+/-- The explicit zero-parameter inductive declaration of `Nat`, with zero and successor constructors
+in native order. -/
 def declaration : VInductDecl :=
   { uvars := 0, nparams := 0, types := [
     { name := ``Nat, uvars := 0, type := natConstant.type, ctors := [
       { name := ``Nat.zero, uvars := 0, type := zeroConstant.type },
       { name := ``Nat.succ, uvars := 0, type := succConstant.type }] }] }
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def zeroEquation : VDefEq :=
   vdefeq((motive : Nat → Sort u) (z : motive Nat.zero)
     (s : (n : Nat) → motive n → motive (Nat.succ n)) =>
     @Nat.rec motive z s Nat.zero ≡ z)
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def succEquation : VDefEq :=
   vdefeq((motive : Nat → Sort u) (z : motive Nat.zero)
     (s : (n : Nat) → motive n → motive (Nat.succ n)) (n : Nat) =>
     @Nat.rec motive z s (Nat.succ n) ≡ s n (@Nat.rec motive z s n))
 
+/-- Insert the exact headers for `Nat`, `Nat.zero`, `Nat.succ`, `Nat.rec`, then the displayed
+computation equations if any. An occupied constant name causes failure. -/
 def add (env : VEnv) : Option VEnv := do
   let env ← env.addConst ``Nat natConstant
   let env ← env.addConst ``Nat.zero zeroConstant

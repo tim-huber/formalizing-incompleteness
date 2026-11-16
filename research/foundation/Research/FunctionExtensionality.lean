@@ -10,20 +10,35 @@ namespace VibeMath.Research.FunctionExtensionality
 
 open FunctionSpace FunctionEvaluation NativeDeclarationData BetaTyping
 
+/-- Core declaration data exported from `funext`. Its header and body require separate admission
+proofs. -/
 def declaration : VDefVal := nativeTheorem% funext
 
+/-- The first dependent function's type in the domain/family context. -/
 def fBinder : VExpr := function (.bvar 1) (.bvar 0)
+/-- The second dependent function's type after introducing the first. -/
 def gBinder : VExpr := function (.bvar 2) (.bvar 1)
+/-- Pointwise equality of the two dependent functions in their extended context. -/
 def hBinder : VExpr := pointwise (.param 1) (.bvar 3) (.bvar 2) (.bvar 1) (.bvar 0)
+/-- Newest-first context containing pointwise equality evidence, both functions, their codomain
+family, and domain. -/
 def context : List VExpr := hBinder :: gBinder :: fBinder :: FunctionSpace.context
 
+/-- The dependent function type in the full extensionality context. -/
 def functions : VExpr := function (.bvar 4) (.bvar 3)
+/-- The pointwise-equality relation on that function type. -/
 def equivalence : VExpr := relation (.param 1) (.bvar 4) (.bvar 3)
+/-- The quotient function space used to derive function extensionality. -/
 def quotient : VExpr := QuotientReduction.quotient level functions equivalence
+/-- The quotient class of the first function. -/
 def first : VExpr := QuotientReduction.mk level functions equivalence (.bvar 2)
+/-- The quotient class of the second function. -/
 def second : VExpr := QuotientReduction.mk level functions equivalence (.bvar 1)
+/-- Lift the quotient evaluator across the two function binders and pointwise-equality binder. -/
 def evaluate : VExpr := evaluator.liftN 3
 
+/-- Use `Quot.sound` to equate function classes, then `congrArg` to equate their reconstructed
+functions. -/
 def body : VExpr :=
   .app (.app (.app (.app (.app (.app (.const ``congrArg [level, level])
     quotient) functions) first) second) evaluate)
@@ -126,6 +141,8 @@ theorem value_typed (ordered : env.Ordered) (equation : env.defeqs quotDefEq)
   exact body_typed eqLookup quotLookup mkLookup liftLookup liftOnLookup soundLookup congrLookup
     ordered equation definition
 
+/-- Extend `ExtensionalityPrelude.objects` with the opaque constant `declaration`, without adding a
+reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output ExtensionalityPrelude.objects declaration
 
 theorem quotient_equation : (FiniteCertificates.environment ExtensionalityPrelude.objects).defeqs quotDefEq := by

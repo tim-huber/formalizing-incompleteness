@@ -13,11 +13,15 @@ open FFL.FirstOrder FFL.FirstOrder.Rewriting Lean4Lean
 
 namespace VibeMath.Research.SourceValuations
 
+/-- Assign each source free-variable index an arithmetic term with `n` bound variables and no
+remaining free variables. -/
 abbrev Valuation (n : Nat) := Nat → Semiterm ℒₒᵣ Empty n
 
+/-- Build the simultaneous source-language substitution determined by the valuation. -/
 def rewrite {n : Nat} (v : Valuation n) : Rew ℒₒᵣ Nat 0 Empty n :=
   Rew.bind Fin.elim0 v
 
+/-- Replace every free variable in a source proposition with its assigned arithmetic term. -/
 def close {n : Nat} (v : Valuation n) (p : Proposition ℒₒᵣ) : Semisentence ℒₒᵣ n :=
   rewrite v ▹ p
 
@@ -36,6 +40,7 @@ def close {n : Nat} (v : Valuation n) (p : Proposition ℒₒᵣ) : Semisentence
 @[simp] theorem close_exs {n : Nat} (v : Valuation n) (p : Semiproposition ℒₒᵣ 1) :
     close v (.exs p) = .exs ((rewrite v).q ▹ p) := rfl
 
+/-- The closed valuation assigning arithmetic zero to every free variable. -/
 def closedValuation : Valuation 0 := fun _ => .func .zero Fin.elim0
 
 @[simp] theorem close_sentence (v : Valuation 0) (φ : ArithmeticSentence) :

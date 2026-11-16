@@ -12,10 +12,16 @@ open NativeDeclarationData BetaTyping NatArithmeticHistory
 open NatBelowDefinition (number below)
 open NatRecursorReduction (successor)
 
+/-- Core declaration data exported from `Nat.mul._f`. Its header and body require separate admission
+proofs. -/
 def worker : VDefVal := nativeDefinition% Nat.mul._f
 
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zero : VExpr := .const ``Nat.zero []
+/-- The multiplication base branch returns zero and ignores the other operand and empty history. -/
 def zeroBranch : VExpr := .lam number (.lam (history zero) zero)
+/-- Read the predecessor product from the history, apply it to the other operand, and add that
+operand once more. -/
 def succBranch : VExpr := .lam number (.lam number (.lam (history (successor (.bvar 0)))
   (.app (.app (.const ``Nat.add []) (.app (projection (.bvar 1) (.bvar 0)) (.bvar 2))) (.bvar 2))))
 
@@ -76,6 +82,7 @@ theorem body (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)
     (successor_typed nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup addLookup
       ordered hctx equation recEquation)
 
+/-- Extend `NatMulMatcher.objects` with the constant and defining equation of `worker`. -/
 def objects : List VObject := DefinitionAdmission.output NatMulMatcher.objects worker
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatMulMatcher.objects) (.def worker)

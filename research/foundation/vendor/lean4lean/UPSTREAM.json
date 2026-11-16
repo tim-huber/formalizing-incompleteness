@@ -12,6 +12,6 @@
     "Lean4Lean/Verify/LevelStd.lean",
     "Lean4Lean/Verify/Level.lean"
   ],
-  "patch_sha256": "9859cc6fc1b6782f112bb3b307b566175e2cf3df4a32c7ad6ed74f8736be9711",
+  "patch_sha256": "3908d19b9031430a4be395b7b5b7f17d63b566b9df87a7fda0950c8d4b453514",
   "proof_changes": "Replace Std.TreeMap.all_eq_all_toList and any_eq_any_toList axioms with checked proofs. Other changes update deprecated proof-lemma names for Lean 4.35."
 }

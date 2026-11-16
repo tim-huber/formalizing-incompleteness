@@ -54,6 +54,8 @@ theorem trans_axiom : Derives env [] (formula (Theory.Eq.trans ℒₒᵣ)) := by
   exact all_intro A (all_intro A (all_intro A
     (from_native ordered A S introType p (.or (∼q) r) converted)))
 
+/-- The conjunction of the two argument equalities, terminated by truth, used in binary congruence
+translation. -/
 def pairPremise : Semisentence ℒₒᵣ 4 :=
   .and (.rel .eq ![.bvar 0, .bvar 2])
     (.and (.rel .eq ![.bvar 1, .bvar 3]) .verum)
@@ -78,6 +80,7 @@ private theorem pair_second {Γ : List VExpr}
     Derives env Γ (natEq (.bvar 2) (.bvar 4)) :=
   .and_left S h₂ ht (.and_right S h₁ (connective_typed A.and h₂ ht) hp)
 
+/-- Translate the arithmetic language's binary function symbols to `Nat.add` or `Nat.mul`. -/
 def nativeFunction : Language.ORing.Func 2 → VExpr
   | .add => .const ``Nat.add []
   | .mul => .const ``Nat.mul []
@@ -134,6 +137,7 @@ theorem func_axiom {k : Nat} (f : Language.ORing.Func k) :
   | add => exact binary_func_axiom ordered A S introType ndrec reflType .add
   | mul => exact binary_func_axiom ordered A S introType ndrec reflType .mul
 
+/-- Translate equality or strict order to the corresponding binary predicate on natural numbers. -/
 def nativeRelation : Language.ORing.Rel 2 → VExpr
   | .eq => .app (.const ``Eq [.succ .zero]) natType
   | .lt => .const ``Nat.lt []

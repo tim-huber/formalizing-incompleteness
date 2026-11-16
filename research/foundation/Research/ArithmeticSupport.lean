@@ -9,10 +9,12 @@ namespace VibeMath.Research.ArithmeticSupport
 
 open LeanSyntax ConstantRenaming
 
+/-- The exact constant-name vocabulary used by translated arithmetic terms and formulas. -/
 def arithmeticNames : List Lean.Name :=
   [``Nat, ``Nat.zero, ``Nat.succ, ``Nat.add, ``Nat.mul, ``Eq, ``Nat.lt,
     ``True, ``False, ``And, ``Or, ``Exists]
 
+/-- Every constant reference in the expression belongs to the arithmetic translation's vocabulary. -/
 def Uses (e : VExpr) : Prop := ∀ n ∈ names e, n ∈ arithmeticNames
 
 private theorem app {f a : VExpr} (hf : Uses f) (ha : Uses a) : Uses (.app f a) := by

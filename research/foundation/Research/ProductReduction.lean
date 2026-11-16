@@ -14,19 +14,27 @@ set_option maxRecDepth 6000
 
 open ProductAdmission ProductDefinitions BetaTyping
 
+/-- Newest-first context containing the second value, first value, second type, and first type. -/
 def context : List VExpr := [.bvar 1, .bvar 1, .sort (.param 1), .sort (.param 0)]
+/-- Build the pair from the two values in the reduction context. -/
 def constructor : VExpr := .app (.app (.app (.app (.const ``PProd.mk [.param 0, .param 1])
   (.bvar 3)) (.bvar 2)) (.bvar 1)) (.bvar 0)
+/-- The constant first-component-type motive for reducing the first projection. -/
 def motive : VExpr := .lam (product (.bvar 3) (.bvar 2)) (.bvar 4)
+/-- The constructor branch returning the first component and ignoring the second. -/
 def branch : VExpr := .lam (.bvar 3) (.lam (.bvar 3) (.bvar 1))
+/-- The recursor branch obtained by applying the projection branch to both newly bound components. -/
 def minor : VExpr := .lam (.bvar 3) (.lam (.bvar 3)
   (.app (.app (branch.liftN 2) (.bvar 1)) (.bvar 0)))
+/-- The primitive product recursor applied to the explicit pair and first-projection branch. -/
 def recursor : VExpr := .app (.app (.app (.app (.app (.const ``PProd.rec [.param 0, .param 0, .param 1])
   (.bvar 3)) (.bvar 2)) motive) minor) constructor
 
+/-- The corresponding `PProd.casesOn` application before unfolding to the primitive recursor. -/
 def casesCall : VExpr := .app (.app (.app (.app (.app (.const ``PProd.casesOn [.param 0, .param 0, .param 1])
   (.bvar 3)) (.bvar 2)) motive) constructor) branch
 
+/-- The admitted first-projection constant applied to the explicit pair. -/
 def fstCall : VExpr := .app (.app (.app (.const ``PProd.fst [.param 0, .param 1]) (.bvar 3)) (.bvar 2)) constructor
 
 variable {env : VEnv}
@@ -91,9 +99,12 @@ theorem fst_reduce (fstEquation : env.defeqs fst.toDefEq)
     ((cases_unfold productLookup mkLookup recLookup casesEquation).trans
       ((recursor_reduce productLookup mkLookup recLookup recEquation).trans minor_reduce))
 
+/-- Substitute both types and values into the reduction context, with the second value at index
+zero. -/
 def arguments (A B a b : VExpr) : VExpr.Subst :=
   (((VExpr.Subst.id.cons A).cons B).cons a).cons b
 
+/-- Construct a core pair with explicitly supplied component universes, types, and values. -/
 def pair (u v : VLevel) (A B a b : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``PProd.mk [u, v]) A) B) a) b
 

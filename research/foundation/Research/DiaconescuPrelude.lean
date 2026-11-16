@@ -28,8 +28,14 @@ theorem conclude (p a b : Prop) (h : (a = b → False) ∨ p) (hp : p → a = b)
     p ∨ (p → False) :=
   Or.elim h (fun hn => Or.inr (fun h => hn (hp h))) (fun h => Or.inl h)
 
+/-- Core declaration data exported from `VibeMath.Research.DiaconescuPrelude.separate`. Its header
+and body require separate admission proofs. -/
 def separation : VDefVal := nativeTheorem% VibeMath.Research.DiaconescuPrelude.separate
+/-- Core declaration data exported from `VibeMath.Research.DiaconescuPrelude.split`. Its header and
+body require separate admission proofs. -/
 def splitting : VDefVal := nativeTheorem% VibeMath.Research.DiaconescuPrelude.split
+/-- Core declaration data exported from `VibeMath.Research.DiaconescuPrelude.conclude`. Its header
+and body require separate admission proofs. -/
 def conclusion : VDefVal := nativeTheorem% VibeMath.Research.DiaconescuPrelude.conclude
 
 variable {env : VEnv}
@@ -62,8 +68,14 @@ theorem conclusion_header : conclusion.toVConstant.WF env := ⟨_, by beta_type�
 include eqLookup falseLookup orLookup inlLookup inrLookup elimLookup in
 theorem conclusion_body : env.HasType conclusion.uvars [] conclusion.value conclusion.type := by beta_type
 
+/-- Extend `ChoiceCongruence.objects` with the opaque constant `separation`, without adding a
+reduction equation. -/
 def separationObjects : List VObject := OpaqueAdmission.output ChoiceCongruence.objects separation
+/-- Extend `separationObjects` with the opaque constant `splitting`, without adding a reduction
+equation. -/
 def splittingObjects : List VObject := OpaqueAdmission.output separationObjects splitting
+/-- Extend `splittingObjects` with the opaque constant `conclusion`, without adding a reduction
+equation. -/
 def objects : List VObject := OpaqueAdmission.output splittingObjects conclusion
 
 theorem separation_step : SafeAdmission.Step (FiniteCertificates.environment ChoiceCongruence.objects)

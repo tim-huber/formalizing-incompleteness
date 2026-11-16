@@ -30,6 +30,8 @@ theorem not_typed {env : VEnv} (ordered : env.Ordered) (S : LeanTyping.Signature
     {Γ : List VExpr} {p : VExpr} (hp : env.HasType 0 Γ p propType) :
     env.HasType 0 Γ (notExpr p) propType := arrow_typed ordered hp (S.false_typed Γ)
 
+/-- Construct double-negation elimination by splitting on excluded middle and eliminating the
+contradiction in the negative branch. -/
 def doubleNegationTerm (p proof : VExpr) : VExpr :=
   .app (.app (.app (.app (app₂ ``Or.elim p (notExpr p)) p)
     (.app (.const ``Classical.em []) p))

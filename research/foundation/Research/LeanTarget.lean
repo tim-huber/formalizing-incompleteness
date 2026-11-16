@@ -28,12 +28,15 @@ claim about running the production C++ kernel executable. -/
 def Provable (env : VEnv) (p : VExpr) : Prop :=
   ∃ proof : VExpr, env.HasType 0 [] proof p
 
+/-- The object proof system of closed core expressions and their provability in a specified fixed
+environment. -/
 def system (env : VEnv) : ProofSystem where
   Sentence := VExpr
   Proves := Provable env
   falsum := LeanSyntax.falseExpr
   neg := LeanSyntax.notExpr
 
+/-- The arithmetic theory whose axioms are exactly the sentences with provable core translations. -/
 def arithmeticTheory (env : VEnv) : ArithmeticTheory :=
   arithmeticConsequences (system env) LeanSyntax.formula
 
@@ -61,6 +64,7 @@ theorem Obligations.deduction {env : VEnv} (O : Obligations env) (φ : Arithmeti
   DerivationTranslation.theory_proof O.ordered O.signature O.logic O.existsIntro O.existsElim
     (arithmeticTheory env) (fun _ hφ => hφ) φ h
 
+/-- Assemble the generic arithmetic bridge from the target's negation and deduction obligations. -/
 def Obligations.bridge {env : VEnv} (O : Obligations env) : ArithmeticBridge (system env) where
   translate := LeanSyntax.formula
   false_preserved := rfl

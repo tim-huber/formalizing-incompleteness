@@ -145,6 +145,8 @@ def obligations : LeanTarget.Obligations (environment objects) where
 /-- Provability means an actual closed term in the specified core typing judgment. -/
 def Provable (p : VExpr) : Prop := LeanTarget.Provable (environment objects) p
 
+/-- The specified fixed core cannot prove the translated false proposition. This is an assumption of
+the incompleteness result, not a proved property of the core. -/
 def Consistent : Prop := ¬ Provable LeanSyntax.falseExpr
 
 /-- Completed conditional incompleteness for the fixed core with explicit arithmetic axioms.

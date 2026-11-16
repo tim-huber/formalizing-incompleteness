@@ -18,6 +18,8 @@ theorem conclusion_mem_primrec : PrimrecRel (fun (j : Judgment) (ss : List Step)
     (Primrec.eq (α := Judgment)).exists_mem_list.swap.of_eq fun j js => by simp
   exact hm.comp Primrec.fst (conclusions_primrec.comp Primrec.snd)
 
+/-- Every required premise occurs among the conclusions of the supplied suffix; order and repeated
+uses do not require distinct positions. -/
 def PremisesPresent (s : Step) (ss : List Step) : Prop :=
   ∀ j ∈ s.premises, j ∈ ss.map Step.conclusion
 
@@ -27,6 +29,8 @@ theorem premisesPresent_primrec : PrimrecRel PremisesPresent :=
 instance (s : Step) (ss : List Step) : Decidable (PremisesPresent s ss) :=
   inferInstanceAs (Decidable (∀ j ∈ s.premises, j ∈ ss.map Step.conclusion))
 
+/-- Check side conditions and suffix-premise membership for every step in a finite-environment
+trace. -/
 def check (objects : List VObject) : List Step → Bool
   | [] => true
   | s :: ss => decide (s.Conditions (FiniteCertificates.environment objects)) &&
@@ -56,6 +60,8 @@ theorem valid_primrec : PrimrecRel (fun (objects : List VObject) ss =>
     Valid (FiniteCertificates.environment objects) ss) :=
   (Primrec.eq.comp check_primrec (Primrec.const true)).of_eq fun p => check_iff p.1 p.2
 
+/-- Decode a trace code, verify all steps, and require the requested judgment to appear among its
+conclusions. -/
 def checkCode (objects : List VObject) (j : Judgment) (code : Nat) : Bool :=
   match Encodable.decode₂ (List Step) code with
   | none => false

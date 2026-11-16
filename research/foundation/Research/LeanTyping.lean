@@ -16,16 +16,25 @@ namespace VibeMath.Research.LeanTyping
 
 open LeanSyntax
 
+/-- The core expression for `Prop`. -/
 def propType : VExpr := .sort .zero
+/-- The core type `Nat → Nat`. -/
 def unaryNat : VExpr := .forallE natType natType
+/-- The core type `Nat → Nat → Nat`. -/
 def binaryNat : VExpr := .forallE natType unaryNat
+/-- The core type `Nat → Nat → Prop`. -/
 def binaryRelation : VExpr := .forallE natType (.forallE natType propType)
+/-- The core type `Prop → Prop → Prop`. -/
 def binaryConnective : VExpr := .forallE propType (.forallE propType propType)
+/-- The universe-polymorphic header of equality, taking a type and two elements of it. -/
 def eqType : VExpr := .forallE (.sort (.param 0))
   (.forallE (.bvar 0) (.forallE (.bvar 1) propType))
+/-- The universe-polymorphic header of existential quantification over a type and its predicate. -/
 def existsType : VExpr := .forallE (.sort (.param 0))
   (.forallE (.forallE (.bvar 0) propType) propType)
 
+/-- Exact environment lookups for the arithmetic translation's type, term operations, relations, and
+logical connectives. -/
 structure Signature (env : VEnv) : Prop where
   nat : env.constants ``Nat = some ⟨0, .sort (.succ .zero)⟩
   zero : env.constants ``Nat.zero = some ⟨0, natType⟩
@@ -78,6 +87,7 @@ private theorem binary_typed {Γ : List VExpr} {name : Lean.Name} {a b A B : VEx
     ⟨closedA, closedB.mono (Nat.zero_le 1)⟩
   exact apply_closed (apply_closed hf ha closedArrow) hb closedB
 
+/-- A newest-first local context of `n` natural-number variables, all with the same closed type. -/
 def natContext (n : Nat) : List VExpr := List.replicate n natType
 
 private theorem lookup_nat {n : Nat} (i : Fin n) : Lookup (natContext n) i.val natType := by

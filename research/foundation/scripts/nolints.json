@@ -1,0 +1,18 @@
+[
+  ["defsWithUnderscore", "VibeMath.Research.AdmissionCertificates.instDecidableEqVConstVal_research"],
+  ["defsWithUnderscore", "VibeMath.Research.AdmissionCertificates.instDecidableEqVConstVal_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVConstant_research"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVConstant_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVDefEq_research"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVDefEq_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVExpr_research"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVExpr_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVLevel_research"],
+  ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVLevel_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.FiniteCertificates.instDecidableEqVObject_research"],
+  ["defsWithUnderscore", "VibeMath.Research.FiniteCertificates.instDecidableEqVObject_research.decEq"],
+  ["defsWithUnderscore", "VibeMath.Research.NativeDeclarationData.instToExprVConstVal_research"],
+  ["defsWithUnderscore", "VibeMath.Research.NativeDeclarationData.instToExprVConstVal_research.toExpr"],
+  ["defsWithUnderscore", "VibeMath.Research.NativeDeclarationData.instToExprVDefVal_research"],
+  ["defsWithUnderscore", "VibeMath.Research.NativeDeclarationData.instToExprVDefVal_research.toExpr"]
+]

@@ -12,17 +12,31 @@ open NativeDeclarationData BetaTyping NatArithmeticHistory
 open NatBelowDefinition (number below)
 open NatRecursorReduction (successor)
 
+/-- Core declaration data exported from `Nat.add._f`. Its header and body require separate admission
+proofs. -/
 def worker : VDefVal := nativeDefinition% Nat.add._f
 
+/-- Newest-first worker context: the other operand, the recursion history, and the recursion index. -/
 def context : List VExpr := [number, history (.bvar 0), number]
+/-- The binary matcher motive returning a function from the selected index's history to a natural
+number. -/
 def matchMotive : VExpr := .lam number (.lam number (resultFunction (.bvar 0)))
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zero : VExpr := .const ``Nat.zero []
+/-- The addition base branch returns the other operand and ignores the empty history. -/
 def zeroBranch : VExpr := .lam number (.lam (history zero) (.bvar 1))
+/-- Read the predecessor result from the history, apply it to the other operand, and take its
+successor. -/
 def succBranch : VExpr := .lam number (.lam number (.lam (history (successor (.bvar 0)))
   (successor (.app (projection (.bvar 1) (.bvar 0)) (.bvar 2)))))
+/-- The type of the addition worker's zero branch, including its history argument. -/
 def zeroBranchType : VExpr := .forallE number (resultFunction zero)
+/-- The type of the successor branch, with the other operand and predecessor bound before the
+history. -/
 def succBranchType : VExpr := .forallE number (.forallE number (resultFunction (successor (.bvar 0))))
 
+/-- Construct a course-of-values worker using the named matcher and explicit zero/successor
+branches. -/
 def workerBody (matcherName : Lean.Name) (z s : VExpr) : VExpr :=
   .lam number (.lam (history (.bvar 0)) (.lam number
     (.app (.app (.app (.app (.app (.app (.const matcherName [one]) matchMotive)
@@ -130,6 +144,7 @@ theorem body (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)
     (successor_typed nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup
       ordered hctx equation recEquation)
 
+/-- Extend `NatAddMatcher.objects` with the constant and defining equation of `worker`. -/
 def objects : List VObject := DefinitionAdmission.output NatAddMatcher.objects worker
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatAddMatcher.objects) (.def worker)

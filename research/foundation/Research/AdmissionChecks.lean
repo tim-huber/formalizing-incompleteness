@@ -16,10 +16,13 @@ open CoreSteps CoreCertificates FiniteCertificates AdmissionCertificates
 private def prop : VExpr := .sort .zero
 private def identityType : VExpr := .forallE prop (.forallE (.bvar 0) (.bvar 1))
 
+/-- A closed polymorphic identity on propositions, used as a successful declaration-admission
+example. -/
 def identity : VDefVal :=
   { name := `VibeMathCheckedIdentity, uvars := 0, type := identityType,
     value := .lam prop (.lam (.bvar 0) (.bvar 0)) }
 
+/-- A core derivation tree showing that the identity declaration's header is a type. -/
 def identityHeader : Tree :=
   .two ⟨0, [], .forallType prop prop
       (.forallE (.bvar 0) (.bvar 1)) (.forallE (.bvar 0) (.bvar 1))
@@ -29,6 +32,7 @@ def identityHeader : Tree :=
       (.leaf ⟨0, [prop], .bvar 0 prop⟩)
       (.leaf ⟨0, [.bvar 0, prop], .bvar 1 prop⟩))
 
+/-- A core derivation tree typing the two nested lambdas of the identity declaration. -/
 def identityBody : Tree :=
   .two ⟨0, [], .lambda prop prop (.lam (.bvar 0) (.bvar 0))
       (.lam (.bvar 0) (.bvar 0)) (.forallE (.bvar 0) (.bvar 1)) (.succ .zero)⟩
@@ -56,6 +60,8 @@ private theorem encoded_tree {os : List VObject} {t : Tree}
     ⟨_, Encodable.decode₂_encode _, TraceCertificates.flatten_valid h,
       TraceCertificates.flatten_conclusion _⟩
 
+/-- The identity's universe and encoded header/body traces, ready for the executable admission
+checker. -/
 def identityCertificate : AdmissionCertificates.Certificate :=
   (.imax (.succ .zero) (.imax .zero .zero),
     Encodable.encode (TraceCertificates.flatten identityHeader),
@@ -66,6 +72,7 @@ theorem accepts_identity : AdmissionCertificates.check [] (.def identity) identi
   rw [Bool.and_eq_true]
   exact ⟨encoded_tree identity_header_valid, encoded_tree identity_body_valid⟩
 
+/-- The identity's constant header and defining equation, expected after successful admission. -/
 def identityObjects : List VObject :=
   [.defeq identity.toDefEq, .const identity.name identity.toVConstant]
 
@@ -78,10 +85,14 @@ theorem identity_admissible :
     SafeAdmission.History (environment []) [.def identity] (environment identityObjects) :=
   AdmissionHistory.sound runs_identity
 
+/-- A negative fixture: the trusted name `propext` attached to the wrong type. -/
 def forgedPropExt : VConstVal := { name := ``propext, uvars := 0, type := prop }
 
+/-- A negative fixture: the trusted name `Quot.sound` attached to the wrong type. -/
 def forgedQuotSound : VConstVal := { name := ``Quot.sound, uvars := 1, type := prop }
 
+/-- A negative fixture retaining the quotient axiom's type but falsifying its universe-parameter
+count. -/
 def wrongQuotSoundUniverses : VConstVal := { DeclarationPolicy.quotSoundAxiom with uvars := 0 }
 
 theorem allows_standard_quotient_axiom :

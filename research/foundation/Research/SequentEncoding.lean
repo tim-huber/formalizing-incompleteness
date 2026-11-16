@@ -11,9 +11,13 @@ namespace VibeMath.Research.SequentEncoding
 open LeanSyntax LeanTyping LeanTyping.Signature PropositionalRules ContextualLogic
 open SourceValuations
 
+/-- Translate the finitely many sequent formulas after applying the source valuation; the list order
+comes from `Finset.toList`. -/
 noncomputable def entries {n : Nat} (v : Valuation n) (Δ : LK.Sequent ℒₒᵣ) : List VExpr :=
   Δ.toList.map (fun φ => formula (close v φ))
 
+/-- Represent a one-sided sequent by the disjunction of its translated, valuation-instantiated
+formulas. -/
 noncomputable def sequent {n : Nat} (v : Valuation n) (Δ : LK.Sequent ℒₒᵣ) : VExpr :=
   ListLogic.disjunction (entries v Δ)
 

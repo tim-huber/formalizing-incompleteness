@@ -12,29 +12,43 @@ namespace VibeMath.Research.ProductAdmission
 
 open NativeDeclarationData VEnv
 
+/-- The universe count and core type of native `PUnit`, used for exact signature comparison. -/
 def punitConstant : VConstant := nativeConstant% PUnit
+/-- The universe count and core type of native `PUnit.unit`, used for exact signature comparison. -/
 def unitConstant : VConstant := nativeConstant% PUnit.unit
+/-- The universe count and core type of native `PUnit.rec`, used for exact signature comparison. -/
 def unitRecConstant : VConstant := nativeConstant% PUnit.rec
 
+/-- The universe count and core type of native `PProd`, used for exact signature comparison. -/
 def pprodConstant : VConstant := nativeConstant% PProd
+/-- The universe count and core type of native `PProd.mk`, used for exact signature comparison. -/
 def mkConstant : VConstant := nativeConstant% PProd.mk
+/-- The universe count and core type of native `PProd.rec`, used for exact signature comparison. -/
 def prodRecConstant : VConstant := nativeConstant% PProd.rec
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def unitEquation : VDefEq :=
   vdefeq((motive : PUnit.{u} → Sort v) (value : motive PUnit.unit) =>
     @PUnit.rec.{v, u} motive value PUnit.unit ≡ value)
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def prodEquation : VDefEq :=
   vdefeq((α : Sort u) (β : Sort v) (motive : PProd α β → Sort w)
     (branch : (a : α) → (b : β) → motive (PProd.mk a b)) (a : α) (b : β) =>
     @PProd.rec.{w, u, v} α β motive branch (PProd.mk a b) ≡ branch a b)
 
+/-- Insert the exact headers for `PUnit`, `PUnit.unit`, `PUnit.rec`, then the displayed computation
+equations if any. An occupied constant name causes failure. -/
 def addUnit (env : VEnv) : Option VEnv := do
   let env ← env.addConst ``PUnit punitConstant
   let env ← env.addConst ``PUnit.unit unitConstant
   let env ← env.addConst ``PUnit.rec unitRecConstant
   return env.addDefEq unitEquation
 
+/-- Insert the exact headers for `PProd`, `PProd.mk`, `PProd.rec`, then the displayed computation
+equations if any. An occupied constant name causes failure. -/
 def addProd (env : VEnv) : Option VEnv := do
   let env ← env.addConst ``PProd pprodConstant
   let env ← env.addConst ``PProd.mk mkConstant
@@ -59,10 +73,14 @@ theorem prod_ordered {env env' : VEnv} (henv : env.Ordered) :
   rintro ⟨recursor, constructorType, pprod, _⟩ ⟨⟩
   exact .defeq henv ⟨by type_tac, by type_tac⟩
 
+/-- Extend `NatRecursorDefinitions.objects` with `PUnit.rec`, `PUnit.unit`, `PUnit` and the
+computation equations listed here, in lookup order. -/
 def unitObjects : List VObject :=
   [.defeq unitEquation, .const ``PUnit.rec unitRecConstant,
     .const ``PUnit.unit unitConstant, .const ``PUnit punitConstant] ++ NatRecursorDefinitions.objects
 
+/-- Extend `unitObjects` with `PProd.rec`, `PProd.mk`, `PProd` and the computation equations listed
+here, in lookup order. -/
 def objects : List VObject :=
   [.defeq prodEquation, .const ``PProd.rec prodRecConstant,
     .const ``PProd.mk mkConstant, .const ``PProd pprodConstant] ++ unitObjects

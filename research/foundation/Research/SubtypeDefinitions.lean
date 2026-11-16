@@ -8,14 +8,23 @@ namespace VibeMath.Research.SubtypeDefinitions
 
 open NativeDeclarationData ClassicalAdmission BetaTyping
 
+/-- Core declaration data exported from `Subtype.casesOn`. Its header and body require separate
+admission proofs. -/
 def casesOn : VDefVal := nativeDefinition% Subtype.casesOn
+/-- Core declaration data exported from `Subtype.val`. Its header and body require separate
+admission proofs. -/
 def val : VDefVal := nativeDefinition% Subtype.val
 
+/-- Apply the universe-polymorphic subtype former to a type and predicate. -/
 def subtype (α p : VExpr) : VExpr := .app (.app (.const ``Subtype [.param 0]) α) p
+/-- Newest-first context containing a subtype value, its predicate, and the underlying type. -/
 def context : List VExpr := [subtype (.bvar 1) (.bvar 0),
   .forallE (.bvar 0) (.sort .zero), .sort (.param 0)]
+/-- The constant underlying-type motive for extracting a subtype's value. -/
 def motive : VExpr := .lam (subtype (.bvar 2) (.bvar 1)) (.bvar 3)
+/-- The subtype-constructor branch returning its value and ignoring the predicate proof. -/
 def branch : VExpr := .lam (.bvar 2) (.lam (.app (.bvar 2) (.bvar 0)) (.bvar 1))
+/-- Implement `Subtype.val` via `Subtype.casesOn` with the value-extraction branch. -/
 def body : VExpr := .app (.app (.app (.app (.app (.const ``Subtype.casesOn [.param 0, .param 0])
   (.bvar 2)) (.bvar 1)) motive) (.bvar 0)) branch
 
@@ -57,7 +66,9 @@ theorem val_body : env.HasType val.uvars [] val.value val.type :=
   VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac)
     (VEnv.HasType.lam (by type_tac) (val_inner subtypeLookup mkLookup casesLookup)))
 
+/-- Extend `ChoiceWitness.objects` with the constant and defining equation of `casesOn`. -/
 def casesObjects : List VObject := DefinitionAdmission.output ChoiceWitness.objects casesOn
+/-- Extend `casesObjects` with the constant and defining equation of `val`. -/
 def objects : List VObject := DefinitionAdmission.output casesObjects val
 
 theorem casesOn_step : SafeAdmission.Step (FiniteCertificates.environment ChoiceWitness.objects)

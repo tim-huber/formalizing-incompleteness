@@ -8,6 +8,8 @@ namespace VibeMath.Research.AxiomAdmission
 
 open FiniteCertificates
 
+/-- Prepend the axiom's constant header without adding a defining equation; policy and
+well-typedness are separate obligations. -/
 def output (objects : List VObject) (ci : VConstVal) : List VObject :=
   .const ci.name ci.toVConstant :: objects
 

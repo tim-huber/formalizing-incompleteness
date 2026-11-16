@@ -10,6 +10,7 @@ open Lean4Lean
 
 namespace VibeMath.Research.LevelSmallModel
 
+/-- Evaluate a universe expression under a total assignment of natural numbers to parameter indices. -/
 def eval (ν : Nat → Nat) : VLevel → Nat
   | .zero => 0
   | .param i => ν i
@@ -17,11 +18,14 @@ def eval (ν : Nat → Nat) : VLevel → Nat
   | .max u v => max (eval ν u) (eval ν v)
   | .imax u v => Lean.Nat.imax (eval ν u) (eval ν v)
 
+/-- Maximum number of successor constructors on a path through a universe expression. -/
 def height : VLevel → Nat
   | .zero | .param _ => 0
   | .succ u => height u + 1
   | .max u v | .imax u v => max (height u) (height v)
 
+/-- Two assignments agree exactly on which parameter values are zero, the distinction controlling
+`imax`. -/
 def SameZeros (ν μ : Nat → Nat) : Prop := ∀ i, ν i = 0 ↔ μ i = 0
 
 theorem eval_zero_congr {ν μ : Nat → Nat} (h : SameZeros ν μ) (u : VLevel) :
@@ -38,11 +42,14 @@ theorem eval_zero_congr {ν μ : Nat → Nat} (h : SameZeros ν μ) (u : VLevel)
     · have hv' : eval μ v ≠ 0 := fun he => hv (ihv.mpr he)
       simp [hv, hv']
 
+/-- An optional parameter index paired with a natural-number offset; `none` denotes a constant term. -/
 abbrev Term := Option Nat × Nat
 
+/-- Evaluate an affine term as its selected parameter value, or zero, plus its offset. -/
 def value (ν : Nat → Nat) (t : Term) : Nat :=
   (t.1.map ν).getD 0 + t.2
 
+/-- Evaluate the maximum of a list of affine terms, taking the empty maximum to be zero. -/
 def maximum (ν : Nat → Nat) : List Term → Nat
   | [] => 0
   | t :: ts => max (value ν t) (maximum ν ts)
@@ -66,6 +73,7 @@ theorem maximum_append (ν : Nat → Nat) (xs ys : List Term) :
     maximum ν (xs ++ ys) = max (maximum ν xs) (maximum ν ys) := by
   induction xs <;> simp [maximum, *, max_assoc]
 
+/-- Increment an affine term's offset, leaving its parameter choice unchanged. -/
 def raise (t : Term) : Term := (t.1, t.2 + 1)
 
 theorem maximum_raise (ν : Nat → Nat) (ts : List Term) (hne : ts ≠ []) :
@@ -82,6 +90,8 @@ theorem maximum_raise (ν : Nat → Nat) (ts : List Term) (hne : ts ≠ []) :
       rw [he]
       omega
 
+/-- Expand a universe into affine terms, using the assignment's zero pattern to select each `imax`
+branch. -/
 def terms (ν : Nat → Nat) : VLevel → List Term
   | .zero => [(none, 0)]
   | .param i => [(some i, 0)]
@@ -128,6 +138,7 @@ theorem offsets_bounded (ν : Nat → Nat) (u : VLevel) :
       · exact (ihu t ht).trans (Nat.le_max_left _ _)
       · exact (ihv t ht).trans (Nat.le_max_right _ _)
 
+/-- Collapse every positive assigned value to one while retaining its zero pattern. -/
 def low (ν : Nat → Nat) (i : Nat) : Nat := if ν i = 0 then 0 else 1
 
 theorem low_le (ν : Nat → Nat) (i : Nat) : low ν i ≤ ν i := by
@@ -232,6 +243,7 @@ theorem eval_congr {ν μ : Nat → Nat} {n : Nat}
   | max u v ihu ihv => exact congrArg₂ max (ihu hu.1) (ihv hu.2)
   | imax u v ihu ihv => exact congrArg₂ Lean.Nat.imax (ihu hu.1) (ihv hu.2)
 
+/-- Restrict a total parameter assignment to the first `n` indices as a list. -/
 def assignment (n : Nat) (ν : Nat → Nat) : List Nat := (List.range n).map ν
 
 theorem assignment_getD {n i : Nat} (ν : Nat → Nat) (hi : i < n) :
@@ -243,8 +255,11 @@ theorem assignment_eval {n : Nat} (ν : Nat → Nat) (u : VLevel) (hu : u.WF n) 
   rw [← eval_list]
   exact eval_congr (fun i hi => assignment_getD ν hi) u hu
 
+/-- A parameter bound large enough to evaluate both universe expressions. -/
 def assignmentLength (u v : VLevel) : Nat := max (LevelDecision.bound u) (LevelDecision.bound v)
 
+/-- The maximum successor height of the two expressions plus two, sufficient for the proved bounded
+comparison. -/
 def assignmentBound (u v : VLevel) : Nat := max (height u) (height v) + 2
 
 theorem bounded_inequivalence (u v : VLevel) (hne : ¬u ≈ v) :

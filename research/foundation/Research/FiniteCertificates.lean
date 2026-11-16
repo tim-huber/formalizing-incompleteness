@@ -19,12 +19,15 @@ open CoreSteps CoreCertificates
 
 deriving instance DecidableEq for VObject
 
+/-- Return the first matching constant header in the list, ignoring equation objects. -/
 def lookupConstant : List VObject → Lean.Name → Option VConstant
   | [], _ => none
   | .const name ci :: rest, query =>
     if name = query then some ci else lookupConstant rest query
   | .defeq _ :: rest, query => lookupConstant rest query
 
+/-- Interpret finite objects as an environment: constants use first-match lookup and equations use
+list membership. -/
 def environment (objects : List VObject) : VEnv where
   constants := lookupConstant objects
   defeqs df := VObject.defeq df ∈ objects
@@ -92,6 +95,7 @@ theorem realize (env : VEnv) (objects : List VObject) (h : env.HasObjects object
             exact h.1
           · exact included.defeqs hd
 
+/-- Check a derivation tree in the environment represented by the finite object list. -/
 def check (objects : List VObject) (tree : Tree) : Bool :=
   CoreCertificates.check (environment objects) tree
 

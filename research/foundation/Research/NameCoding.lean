@@ -15,9 +15,11 @@ theorem validChar_primrec : PrimrecPred Char.isValidCharNat := by
     ((Primrec.nat_lt.comp (Primrec.const 0xdfff) Primrec.id).and
       (Primrec.nat_lt.comp Primrec.id (Primrec.const 0x110000)))
 
-instance : Primcodable {n : Nat // Char.isValidCharNat n} :=
+instance instPrimcodableValidChar : Primcodable {n : Nat // Char.isValidCharNat n} :=
   Primcodable.subtype validChar_primrec
 
+/-- Represent `Char` as `{n : Nat // Char.isValidCharNat n}`, using the field layout `⟨c.toNat,
+c.valid⟩`. The inverse reconstructs the original value. -/
 def charEquivalence : Char ≃ {n : Nat // Char.isValidCharNat n} where
   toFun c := ⟨c.toNat, c.valid⟩
   invFun n := ⟨UInt32.ofNatLT n.1 (Char.isValidUInt32 n.1 n.2),
@@ -25,21 +27,26 @@ def charEquivalence : Char ≃ {n : Nat // Char.isValidCharNat n} where
   left_inv _ := Char.toNat_inj.mp rfl
   right_inv _ := Subtype.ext rfl
 
-instance : Primcodable Char := Primcodable.ofEquiv _ charEquivalence
+instance instPrimcodableChar : Primcodable Char := Primcodable.ofEquiv _ charEquivalence
 
+/-- Identify a string with its Unicode character list, preserving character order in both
+directions. -/
 def stringEquivalence : String ≃ List Char where
   toFun := String.toList
   invFun := String.ofList
   left_inv _ := String.ofList_toList
   right_inv _ := String.toList_ofList
 
-instance : Primcodable String := Primcodable.ofEquiv _ stringEquivalence
+instance instPrimcodableString : Primcodable String := Primcodable.ofEquiv _ stringEquivalence
 
+/-- Flatten a Lean name into tagged string/numeral components in reverse order; the anonymous name
+becomes the empty list. -/
 def parts : Lean.Name → List (String ⊕ Nat)
   | .anonymous => []
   | .str n s => .inl s :: parts n
   | .num n i => .inr i :: parts n
 
+/-- Reconstruct a Lean name from its reverse-order tagged component list. -/
 def ofParts : List (String ⊕ Nat) → Lean.Name
   | [] => .anonymous
   | .inl s :: ns => .str (ofParts ns) s
@@ -53,10 +60,11 @@ def ofParts : List (String ⊕ Nat) → Lean.Name
   | nil => rfl
   | cons s ns ih => cases s <;> simp [parts, ofParts, ih]
 
+/-- The lossless list representation used to give Lean names a primitive-recursive encoding. -/
 def nameEquivalence : Lean.Name ≃ List (String ⊕ Nat) :=
   ⟨parts, ofParts, ofParts_parts, parts_ofParts⟩
 
-instance : Primcodable Lean.Name := Primcodable.ofEquiv _ nameEquivalence
+instance instPrimcodableName : Primcodable Lean.Name := Primcodable.ofEquiv _ nameEquivalence
 
 theorem parts_primrec : Primrec parts := Primrec.of_equiv
 

@@ -15,6 +15,8 @@ variable {env : VEnv} (ordered : env.Ordered) (A : LeanTyping.Signature env)
     (addOne : env.constants ``Nat.add_one = some ⟨0, addOneType⟩)
     {Γ : List VExpr} {p : VExpr}
 
+/-- Substitute `n + 1` for the induction variable, inserting the binder needed by the addition-based
+step. -/
 def additionBody (p : VExpr) : VExpr :=
   (insert p).inst (binary ``Nat.add (.bvar 0) (.app succExpr zeroExpr))
 

@@ -33,7 +33,9 @@ theorem propExt_native_header : propExtAxiom.toVConstant = (nativeConstant% prop
 theorem choice_native_header : choiceAxiom.toVConstant = (nativeConstant% Classical.choice) := rfl
 theorem quotSound_native_header : quotSoundAxiom.toVConstant = (nativeConstant% Quot.sound) := rfl
 
+/-- Extend `ClassicalAdmission.objects` with the explicit object-axiom header `propExtAxiom`. -/
 def propExtObjects : List VObject := AxiomAdmission.output ClassicalAdmission.objects propExtAxiom
+/-- Extend `propExtObjects` with the explicit object-axiom header `choiceAxiom`. -/
 def choiceObjects : List VObject := AxiomAdmission.output propExtObjects choiceAxiom
 
 theorem propExt_step : SafeAdmission.Step (FiniteCertificates.environment ClassicalAdmission.objects)
@@ -44,6 +46,8 @@ theorem choice_step : SafeAdmission.Step (FiniteCertificates.environment propExt
     (.axiom choiceAxiom) (FiniteCertificates.environment choiceObjects) :=
   AxiomAdmission.step _ _ (.inr (.inl rfl)) (choice_header rfl) rfl
 
+/-- Extend the choice-axiom environment with quotient formation, construction, elimination, and the
+quotient reduction equation. -/
 def quotientObjects : List VObject :=
   [.defeq quotDefEq, .const ``Quot.ind quotIndConst, .const ``Quot.lift quotLiftConst,
     .const ``Quot.mk quotMkConst, .const ``Quot quotConst] ++ choiceObjects
@@ -57,6 +61,7 @@ theorem quotient_step : SafeAdmission.Step (FiniteCertificates.environment choic
     .quot (FiniteCertificates.environment quotientObjects) :=
   .quotient rfl quotient_added
 
+/-- Extend `quotientObjects` with the explicit object-axiom header `quotSoundAxiom`. -/
 def objects : List VObject := AxiomAdmission.output quotientObjects quotSoundAxiom
 
 theorem quotSound_step : SafeAdmission.Step (FiniteCertificates.environment quotientObjects)

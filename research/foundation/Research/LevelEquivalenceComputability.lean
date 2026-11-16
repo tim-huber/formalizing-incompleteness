@@ -9,6 +9,8 @@ open Lean4Lean
 
 namespace VibeMath.Research.LevelSmallModel
 
+/-- All assignments of the requested length whose entries lie between zero and the supplied bound,
+inclusive. -/
 def samples (bound : Nat) : Nat → List (List Nat)
   | 0 => [[]]
   | n + 1 => (List.range (bound + 1)).flatMap fun i => (samples bound n).map (i :: ·)
@@ -57,6 +59,8 @@ theorem assignmentBound_primrec : Primrec₂ assignmentBound :=
   Primrec.nat_add.comp (Primrec.nat_max.comp (height_primrec.comp Primrec.fst)
     (height_primrec.comp Primrec.snd)) (Primrec.const 2)
 
+/-- Compare universe evaluations on the complete bounded assignment set justified by the small-model
+theorem. -/
 def check (u v : VLevel) : Bool :=
   (samples (assignmentBound u v) (assignmentLength u v)).all fun ls => u.eval ls == v.eval ls
 

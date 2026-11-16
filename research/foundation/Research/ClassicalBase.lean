@@ -11,6 +11,8 @@ namespace VibeMath.Research.ClassicalBase
 
 open FiniteCertificates
 
+/-- The fixed classical environment through the derived excluded-middle declaration, before adding
+arithmetic axioms. -/
 def objects : List VObject := ExcludedMiddle.objects
 
 theorem extends_classical : environment ClassicalAxioms.objects ≤ environment objects :=

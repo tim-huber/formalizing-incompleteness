@@ -10,6 +10,8 @@ open Lean4Lean
 
 namespace VibeMath.Research.LevelCoding
 
+/-- A bijective universe encoding: zero has code zero; parameters, successors, maxima, and imax
+nodes occupy four successor residue classes with paired binary payloads. -/
 def encode : VLevel → Nat
   | .zero => 0
   | .param i => 4 * i + 1
@@ -17,6 +19,8 @@ def encode : VLevel → Nat
   | .max u v => 4 * Nat.pair (encode u) (encode v) + 3
   | .imax u v => 4 * Nat.pair (encode u) (encode v) + 4
 
+/-- Invert the universe encoding by the successor residue class, recursively decoding strictly
+smaller payloads. -/
 def decode : Nat → VLevel
   | 0 => .zero
   | n + 1 =>
@@ -63,9 +67,10 @@ decreasing_by
       · simp only [encode, ih _ hl, ih _ hr, Nat.pair_unpair]; omega
       · simp only [encode, ih _ hl, ih _ hr, Nat.pair_unpair]; omega
 
+/-- The proved bijection between core universe expressions and natural numbers. -/
 def equivalence : VLevel ≃ Nat := ⟨encode, decode, decode_encode, encode_decode⟩
 
-instance : Denumerable VLevel := Denumerable.mk' equivalence
+instance instDenumerableVLevel : Denumerable VLevel := Denumerable.mk' equivalence
 
 @[simp] theorem encodable_encode (u : VLevel) : Encodable.encode u = encode u := rfl
 

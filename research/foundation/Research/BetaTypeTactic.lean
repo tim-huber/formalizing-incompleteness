@@ -12,7 +12,8 @@ open VibeMath.Research.BetaTyping
 
 open Lean Elab Tactic Meta
 
-elab "guard_beta_target" : tactic => withMainContext do
+/-- Fail unless the core typing goal's type is an application of a lambda. -/
+elab (name := guardBetaTarget) "guard_beta_target" : tactic => withMainContext do
   let target ← whnf (← getMainTarget)
   unless target.isAppOfArity ``VEnv.IsDefEq 6 do throwError "Expected core typing"
   let ty ← whnf target.getAppArgs.back!
@@ -20,19 +21,22 @@ elab "guard_beta_target" : tactic => withMainContext do
   let fn ← whnf ty.getAppArgs[0]!
   unless fn.isAppOf ``VExpr.lam do throwError "Expected a beta redex"
 
-elab "guard_core_sort_target" : tactic => withMainContext do
+/-- Fail unless the core typing goal's type is a sort. -/
+elab (name := guardCoreSortTarget) "guard_core_sort_target" : tactic => withMainContext do
   let target ← whnf (← getMainTarget)
   unless target.isAppOfArity ``VEnv.IsDefEq 6 do throwError "Expected core typing"
   let ty ← whnf target.getAppArgs.back!
   unless ty.isAppOf ``VExpr.sort do throwError "Expected a sort"
 
-elab "guard_core_application" : tactic => withMainContext do
+/-- Fail unless the core typing goal's term is an application. -/
+elab (name := guardCoreApplication) "guard_core_application" : tactic => withMainContext do
   let target ← whnf (← getMainTarget)
   unless target.isAppOfArity ``VEnv.IsDefEq 6 do throwError "Expected core typing"
   let term ← whnf target.getAppArgs[3]!
   unless term.isAppOf ``VExpr.app do throwError "Expected an application"
 
-elab "beta_universe" : tactic => withMainContext do
+/-- Prove universe equivalence by reducing its expression and solving the level arithmetic. -/
+elab (name := betaUniverse) "beta_universe" : tactic => withMainContext do
   let goal ← getMainGoal
   let target ← instantiateMVars (← goal.getType)
   let args := target.getAppArgs
@@ -46,8 +50,10 @@ elab "beta_universe" : tactic => withMainContext do
     (apply VLevel.equiv_def.mpr; intro ls;
       simp [VLevel.eval, Lean.Nat.imax, Nat.max_comm] <;> omega)))
 
-syntax "beta_type_raw" : tactic
-syntax "beta_type" : tactic
+/-- Apply core typing constructors recursively, without conversion search. -/
+syntax (name := betaTypeRaw) "beta_type_raw" : tactic
+/-- Construct a core typing derivation using beta and universe conversion when needed. -/
+syntax (name := betaType) "beta_type" : tactic
 
 macro_rules
   | `(tactic| beta_type_raw) => `(tactic|

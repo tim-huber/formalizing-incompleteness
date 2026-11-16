@@ -11,6 +11,8 @@ open Lean Lean.Meta Lean4Lean Lean4Lean.Meta Lean.Elab.Term
 
 namespace VibeMath.Research.CoreEquationData
 
+/-- Quote a binder-abstracted native equality into core reduction-equation data; the quotation
+itself does not admit the equation. -/
 syntax "coreEquation(" atomic(Parser.Term.funBinder* " => ") term " === " term ")" : term
 
 elab_rules : term

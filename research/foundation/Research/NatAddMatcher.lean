@@ -11,15 +11,24 @@ open NatBelowDefinition (number)
 
 -- This exact compiled helper is part of the pinned native implementation.
 set_option linter.auxLemma false in
+/-- Core declaration data exported from `Nat.add.match_1`. Its header and body require separate
+admission proofs. -/
 def matcher : VDefVal := nativeDefinition% Nat.add.match_1
 
+/-- The two-natural-argument motive of the addition matcher, valued in its universe parameter. -/
 def motiveType : VExpr := .forallE number (.forallE number (.sort (.param 0)))
+/-- The matcher branch producing the motive at the first operand and zero. -/
 def zeroBranchType : VExpr := .forallE number
   (.app (.app (.bvar 3) (.bvar 0)) (.const ``Nat.zero []))
+/-- The matcher branch producing the motive at the first operand and a successor of the second. -/
 def succBranchType : VExpr := .forallE number (.forallE number
   (.app (.app (.bvar 5) (.bvar 1)) (.app (.const ``Nat.succ []) (.bvar 0))))
+/-- Newest-first context containing successor branch, zero branch, both operands, and the matcher
+motive. -/
 def context : List VExpr := [succBranchType, zeroBranchType, number, number, motiveType]
+/-- Fix the first operand in the binary motive before case analysis on the second operand. -/
 def caseMotive : VExpr := .lam number (.app (.app (.bvar 5) (.bvar 4)) (.bvar 0))
+/-- Apply the successor matcher branch to the fixed first operand and the newly bound predecessor. -/
 def branch : VExpr := .lam number (.app (.app (.bvar 1) (.bvar 4)) (.bvar 0))
 
 variable {env : VEnv}
@@ -53,6 +62,7 @@ theorem body : env.HasType matcher.uvars [] matcher.value matcher.type := by
   exact VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac)
     (VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac) hfinal))))
 
+/-- Extend `NatBrecOnDefinition.objects` with the constant and defining equation of `matcher`. -/
 def objects : List VObject := DefinitionAdmission.output NatBrecOnDefinition.objects matcher
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatBrecOnDefinition.objects) (.def matcher)

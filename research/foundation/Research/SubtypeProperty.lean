@@ -8,20 +8,28 @@ namespace VibeMath.Research.SubtypeProperty
 
 open NativeDeclarationData ClassicalAdmission SubtypeDefinitions BetaTyping
 
+/-- The exact `Subtype.property` header with a primitive-recursive proof body returning the
+constructor's predicate evidence. -/
 def declaration : VDefVal :=
   { name := ``Subtype.property, uvars := 1, type := (nativeConstant% Subtype.property).type,
     value := vexpr(fun {α : Sort u} {p : α → Prop} (s : Subtype p) =>
       @Subtype.rec.{0, u} α p (fun s => p (@Subtype.val α p s)) (fun _ h => h) s) }
 
+/-- Apply the admitted subtype-value projection to an explicit type, predicate, and subtype value. -/
 def projection (α p s : VExpr) : VExpr :=
   .app (.app (.app (.const ``Subtype.val [.param 0]) α) p) s
+/-- The dependent proposition that the predicate holds of the subtype value's projection. -/
 def motive : VExpr := .lam (subtype (.bvar 2) (.bvar 1))
   (.app (.bvar 2) (projection (.bvar 3) (.bvar 2) (.bvar 0)))
+/-- Extend the subtype context by a constructor value and its predicate proof, newest proof first. -/
 def branchContext : List VExpr := .app (.bvar 2) (.bvar 0) :: .bvar 2 :: context
 
+/-- Construct the subtype value inside the property recursor's branch context. -/
 def constructor : VExpr :=
   .app (.app (.app (.app (.const ``Subtype.mk [.param 0]) (.bvar 4)) (.bvar 3)) (.bvar 1)) (.bvar 0)
+/-- The constructor branch returning its predicate proof. -/
 def branch : VExpr := .lam (.bvar 2) (.lam (.app (.bvar 2) (.bvar 0)) (.bvar 0))
+/-- Use the proposition-valued subtype recursor to prove the predicate of the projected value. -/
 def body : VExpr := .app (.app (.app (.app (.app (.const ``Subtype.rec [.zero, .param 0])
   (.bvar 2)) (.bvar 1)) motive) branch) (.bvar 0)
 
@@ -77,6 +85,8 @@ theorem value_typed (ordered : env.Ordered) (valEquation : env.defeqs val.toDefE
       (body_typed subtypeLookup mkLookup recLookup casesLookup valLookup ordered
         valEquation casesEquation recEquation)))
 
+/-- Extend `SubtypeDefinitions.objects` with the opaque constant `declaration`, without adding a
+reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output SubtypeDefinitions.objects declaration
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment SubtypeDefinitions.objects)

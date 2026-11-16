@@ -8,8 +8,13 @@ namespace VibeMath.Research.QuantifiedLogic
 
 open LeanSyntax LeanTyping PropositionalRules ContextualLogic ExistentialRules
 
+/-- Universally quantify the newest natural-number variable in a core formula body. -/
 def all (body : VExpr) : VExpr := .forallE natType body
+/-- Existentially quantify the newest natural-number variable by abstracting the body into a
+predicate. -/
 def ex (body : VExpr) : VExpr := existsApp (.lam natType body)
+/-- Insert a variable immediately after the newest binder: preserve index zero and shift every
+higher index by one. -/
 def insert (body : VExpr) : VExpr := body.liftN 1 1
 
 @[simp] theorem lift_all (body : VExpr) : (all body).lift = all (insert body) := rfl

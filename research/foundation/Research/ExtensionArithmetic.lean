@@ -18,14 +18,20 @@ open FiniteCertificates
 def Provable (initial : VEnv) (p : VExpr) : Prop :=
   ∃ ds env', SafeAdmission.History initial ds env' ∧ LeanTarget.Provable env' p
 
+/-- The target proof system whose proofs may occur in any supported safe extension of the initial
+environment. -/
 def system (initial : VEnv) : ProofSystem where
   Sentence := VExpr
   Proves := Provable initial
   falsum := LeanSyntax.falseExpr
   neg := LeanSyntax.notExpr
 
+/-- A candidate proof expression paired with the history and trace certificate witnessing its
+derivation in a safe extension. -/
 abbrev Certificate := VExpr × ExtensionEnumeration.Certificate
 
+/-- Verify a proof term's translated arithmetic judgment using its declaration history and final
+derivation trace. -/
 def check (initial : List VObject) (φ : ArithmeticSentence) (c : Certificate) : Bool :=
   ExtensionEnumeration.check initial (ArithmeticCertificateInstance.proofJudgment φ c.1) c.2
 
@@ -46,6 +52,8 @@ theorem check_primrec (initial : List VObject) : Primrec₂ (check initial) :=
     (((Primrec.const initial).pair (ArithmeticCertificateInstance.proofJudgment_primrec.comp
       Primrec.fst (Primrec.fst.comp Primrec.snd))).pair (Primrec.snd.comp Primrec.snd))
 
+/-- Decode a numerical extension certificate, rejecting malformed codes before checking its history
+and proof trace. -/
 def checkCode (initial : List VObject) (φ : ArithmeticSentence) (code : Nat) : Bool :=
   match Encodable.decode₂ Certificate code with
   | none => false
@@ -73,6 +81,8 @@ theorem code_correct (initial : List VObject) (φ : ArithmeticSentence) :
   · rintro ⟨c, hc⟩
     exact ⟨Encodable.encode c, by simpa [checkCode, Encodable.decode₂_encode] using hc⟩
 
+/-- The generic computable-certificate interface for arithmetic proofs in supported safe extensions
+of the initial finite environment. -/
 def certificates (initial : List VObject) :
     ArithmeticCertificates (system (environment initial)) LeanSyntax.formula where
   accepts p := checkCode initial p.1 p.2 = true

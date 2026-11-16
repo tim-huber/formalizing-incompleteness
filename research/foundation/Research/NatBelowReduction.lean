@@ -12,13 +12,19 @@ namespace VibeMath.Research.NatBelowReduction
 
 open NatBelowDefinition BetaTyping
 
+/-- The natural-number-indexed family in the ambient universe parameter. -/
 def motiveType : VExpr := .forallE number (.sort (.param 0))
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zero : VExpr := .const ``Nat.zero []
+/-- The empty history type, instantiated at the history universe. -/
 def unitType : VExpr := .const ``PUnit [level]
+/-- The history-type successor branch pairing the current motive value with the preceding history. -/
 def branch (m : VExpr) : VExpr := .lam number (.lam (.sort level)
   (.app (.app (.const ``PProd [.param 0, level]) (.app (m.liftN 2) (.bvar 1))) (.bvar 0)))
+/-- The primitive-recursive history type at index `n`, before folding it back into `Nat.below`. -/
 def computation (m n : VExpr) : VExpr :=
   NatRecursorReduction.recursorAt (.succ level) motive unitType (branch m) n
+/-- The corresponding `Nat.below` call at the ambient universe parameter. -/
 def application (m n : VExpr) : VExpr := .app (.app (.const ``Nat.below [.param 0]) m) n
 
 variable {env : VEnv}
@@ -80,8 +86,10 @@ theorem zero_rule {Γ : List VExpr} {m : VExpr}
   exact (unfold_rule nat zeroLookup succLookup recLookup punit pprod ordered equation hm hz).trans
     (BetaTyping.convert_eq hrec hβ)
 
+/-- Form the product used to extend a history by one motive result. -/
 def product (a b : VExpr) : VExpr := .app (.app (.const ``PProd [.param 0, level]) a) b
 
+/-- The product beneath the history branch's index and preceding-history binders. -/
 def branchBody (m : VExpr) : VExpr := product (.app (m.liftN 2) (.bvar 1)) (.bvar 0)
 
 private theorem product_level {Γ : List VExpr} :
@@ -153,9 +161,13 @@ theorem succ_rule {Γ : List VExpr} {m n : VExpr}
   exact (unfold_rule nat zeroLookup succLookup recLookup punit pprod ordered equation hm hsucc).trans
     ((BetaTyping.convert_eq hrec hsβ).trans (betaRule.trans productRule))
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def zeroEquation : VDefEq :=
   vdefeq((m : Nat → Sort u) => @Nat.below m Nat.zero ≡ PUnit.{max 1 u})
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def succEquation : VDefEq :=
   vdefeq((m : Nat → Sort u) (n : Nat) =>
     @Nat.below m (Nat.succ n) ≡ PProd (m n) (@Nat.below m n))

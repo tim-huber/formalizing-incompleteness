@@ -9,15 +9,24 @@ namespace VibeMath.Research.ChoiceDefinitions
 
 open NativeDeclarationData ClassicalAdmission LogicalAdmission BetaTyping
 
+/-- Core declaration data exported from `Classical.choose`. Its header and body require separate
+admission proofs. -/
 def choose : VDefVal := nativeDefinition% Classical.choose
+/-- Core declaration data exported from `Classical.choose_spec`. Its header and body require
+separate admission proofs. -/
 def specification : VDefVal := nativeTheorem% Classical.choose_spec
 
+/-- Apply indefinite description to the domain, predicate, and existential evidence in the
+three-variable choice context. -/
 def descriptionCall : VExpr := .app (.app (.app (.const ``Classical.indefiniteDescription [.param 0])
   (.bvar 2)) (.bvar 1)) (.bvar 0)
+/-- Project the value from the subtype returned by indefinite description. -/
 def selected : VExpr := .app (.app (.app (.const ``Subtype.val [.param 0]) (.bvar 2))
   (ChoiceWitness.predicate (.bvar 2) (.bvar 1))) descriptionCall
+/-- The corresponding `Classical.choose` call in the same three-variable context. -/
 def chooseCall : VExpr := .app (.app (.app (.const ``Classical.choose [.param 0])
   (.bvar 2)) (.bvar 1)) (.bvar 0)
+/-- Project the predicate proof from the subtype returned by indefinite description. -/
 def proofBody : VExpr := .app (.app (.app (.const ``Subtype.property [.param 0]) (.bvar 2))
   (ChoiceWitness.predicate (.bvar 2) (.bvar 1))) descriptionCall
 
@@ -56,7 +65,10 @@ theorem specification_body (equation : env.defeqs choose.toDefEq) :
   exact convert hv (VEnv.IsDefEq.appDF hp
     (choose_unfold existsLookup valLookup descriptionLookup equation).symm)
 
+/-- Extend `SubtypeProperty.objects` with the constant and defining equation of `choose`. -/
 def chooseObjects : List VObject := DefinitionAdmission.output SubtypeProperty.objects choose
+/-- Extend `chooseObjects` with the opaque constant `specification`, without adding a reduction
+equation. -/
 def objects : List VObject := OpaqueAdmission.output chooseObjects specification
 
 theorem choose_step : SafeAdmission.Step (FiniteCertificates.environment SubtypeProperty.objects)

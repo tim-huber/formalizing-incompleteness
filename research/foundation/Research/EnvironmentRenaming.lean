@@ -6,6 +6,8 @@ open Lean4Lean
 
 namespace VibeMath.Research.ConstantRenaming
 
+/-- Collect constant references in traversal order, retaining duplicates and ignoring bound
+variables and universe expressions. -/
 def names : VExpr → List Lean.Name
   | .bvar _ | .sort _ => []
   | .const n _ => [n]
@@ -24,6 +26,8 @@ theorem expr_fixed (ρ : Lean.Name → Lean.Name) (e : VExpr)
 
 variable (ρ : Equiv.Perm Lean.Name)
 
+/-- Transport an environment along a name equivalence: look up constants through its inverse and map
+each original equation forward. -/
 def environment (env : VEnv) : VEnv where
   constants n := (env.constants (ρ.symm n)).map (constant ρ)
   defeqs df' := ∃ df, env.defeqs df ∧ equation ρ df = df'

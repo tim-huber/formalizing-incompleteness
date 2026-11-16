@@ -12,7 +12,10 @@ open Lean4Lean FFL.FirstOrder
 
 namespace VibeMath.Research.TranslationComputability
 
+/-- Extract the first element code from the successor-tagged list encoding of a relation or
+function's arguments. -/
 def first (v : Nat) : Nat := (v - 1).unpair.1
+/-- Extract the second element code by following the encoded list's tail once. -/
 def second (v : Nat) : Nat := ((v - 1).unpair.2 - 1).unpair.1
 
 theorem first_le (v : Nat) : first v ≤ v :=
@@ -28,11 +31,15 @@ theorem first_vector (v : Fin 2 → Nat) : first (Matrix.vecToNat v) = v 0 := by
 theorem second_vector (v : Fin 2 → Nat) : second (Matrix.vecToNat v) = v 1 := by
   simp [second, Matrix.vecToNat, Matrix.foldr_succ, Matrix.vecHead, Matrix.vecTail]
 
+/-- Select the encoded argument list from the nested payload of an encoded arithmetic symbol
+application. -/
 def argsCode (d : Nat) : Nat := d.unpair.2.unpair.2.unpair.2
 
 theorem argsCode_le (d : Nat) : argsCode d ≤ d :=
   (Nat.unpair_right_le _).trans ((Nat.unpair_right_le _).trans (Nat.unpair_right_le _))
 
+/-- Translate a natural-number term code directly into core syntax. Defaults make the function
+total; correctness is asserted separately for valid source encodings. -/
 def termCode : Nat → VExpr
   | 0 => .bvar 0
   | d + 1 =>
@@ -107,6 +114,8 @@ theorem term_primrec {n : Nat} : Primrec (LeanSyntax.term (n := n)) :=
 theorem termCode_toNat_correct {n : Nat} (t : Semiterm ℒₒᵣ Empty n) :
     termCode t.toNat = LeanSyntax.term t := termCode_correct t
 
+/-- Translate the encoded relation tag and its two argument codes into natural-number equality or
+strict order. -/
 def relationCode (d : Nat) : VExpr :=
   if d.unpair.2.unpair.2.unpair.1 = 0 then
     .app (.app (.app (.const ``Eq [.succ .zero]) LeanSyntax.natType)
@@ -128,6 +137,8 @@ theorem relationCode_primrec : Primrec relationCode := by
   unfold relationCode first second argsCode
   apply Primrec.ite (by primrec) <;> primrec
 
+/-- Translate a natural-number formula code recursively by its constructor tag, with total defaults
+outside valid source encodings. -/
 def formulaCode : Nat → VExpr
   | 0 => LeanSyntax.falseExpr
   | d + 1 =>

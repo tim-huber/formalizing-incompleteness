@@ -1,0 +1,2 @@
+# Unified diff artifacts use a single space to mark empty context lines.
+*.patch whitespace=-blank-at-eol

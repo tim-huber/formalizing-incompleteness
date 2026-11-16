@@ -9,6 +9,7 @@ namespace VibeMath.Research.FiniteAdmission
 
 open FiniteCertificates
 
+/-- Insert a constant header only if its name is absent; return `none` on a collision. -/
 def addConstant (objects : List VObject) (name : Lean.Name) (ci : VConstant) :
     Option (List VObject) :=
   match lookupConstant objects name with
@@ -56,6 +57,8 @@ theorem addConstant_fresh (objects : List VObject) (name : Lean.Name) (ci : VCon
   rw [← addConstant_correct]
   simp [addConstant, fresh]
 
+/-- Insert the four quotient headers and computation equation, rejecting collisions. Quotient
+readiness is checked separately. -/
 def addQuotient (objects : List VObject) : Option (List VObject) := do
   let objects ← addConstant objects ``Quot quotConst
   let objects ← addConstant objects ``Quot.mk quotMkConst
@@ -86,6 +89,8 @@ theorem addQuotient_correct (objects : List VObject) :
         | none => simp
         | some os₄ => simp [equation_environment]
 
+/-- Apply only the finite-data update for a supported declaration. Header/body checking occurs
+separately; general inductive and mutual-definition updates are rejected. -/
 def update (objects : List VObject) : VDecl → Option (List VObject)
   | .axiom ci => addConstant objects ci.name ci.toVConstant
   | .def ci => (addConstant objects ci.name ci.toVConstant).map (.defeq ci.toDefEq :: ·)

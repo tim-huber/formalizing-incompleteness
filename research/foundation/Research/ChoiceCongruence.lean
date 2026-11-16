@@ -19,27 +19,45 @@ theorem choose_congr {α : Sort u} {p q : α → Prop} (e : p = q)
     (fun r => (hr : ∃ x, r x) → @Eq α (Classical.choose hp) (Classical.choose hr))
     (fun _ => @Eq.refl α (Classical.choose hp)) q e) hq
 
+/-- Core declaration data exported from `VibeMath.Research.ChoiceCongruence.choose_congr`. Its
+header and body require separate admission proofs. -/
 def declaration : VDefVal := nativeTheorem% VibeMath.Research.ChoiceCongruence.choose_congr
 
+/-- The core function type `α → Prop`. -/
 def predicateType (α : VExpr) : VExpr := .forallE α (.sort .zero)
+/-- The universe of predicates on `Sort u`, represented by `max 1 u`. -/
 def predicateLevel : VLevel := .max (.succ .zero) (.param 0)
+/-- Apply `Classical.choose` to a type, predicate, and existential witness at universe parameter
+zero. -/
 def choose (α p h : VExpr) : VExpr :=
   .app (.app (.app (.const ``Classical.choose [.param 0]) α) p) h
 
+/-- Equality of the two predicates, in the context containing the predicates and their domain. -/
 def equalityBinder : VExpr := EqualityRules.eqApp predicateLevel
   (predicateType (.bvar 2)) (.bvar 1) (.bvar 0)
+/-- Existence evidence for the left predicate, following the predicate-equality binder. -/
 def leftBinder : VExpr := ChoiceWitness.existential (.bvar 3) (.bvar 2)
+/-- Existence evidence for the right predicate, following the left existence evidence. -/
 def rightBinder : VExpr := ChoiceWitness.existential (.bvar 4) (.bvar 2)
+/-- Newest-first context containing right and left existence evidence, predicate equality, both
+predicates, and their domain. -/
 def context : List VExpr := [rightBinder, leftBinder, equalityBinder,
   predicateType (.bvar 1), predicateType (.bvar 0), .sort (.param 0)]
+/-- Equality-elimination motive comparing chosen witnesses while varying the right predicate and its
+existence evidence. -/
 def motive : VExpr := .lam (predicateType (.bvar 5))
   (.forallE (ChoiceWitness.existential (.bvar 6) (.bvar 0))
     (EqualityRules.eqApp (.param 0) (.bvar 7)
       (choose (.bvar 7) (.bvar 6) (.bvar 3)) (choose (.bvar 7) (.bvar 1) (.bvar 0))))
+/-- Existence evidence for the left predicate in the reflexive branch of predicate equality
+elimination. -/
 def minorBinder : VExpr := ChoiceWitness.existential (.bvar 5) (.bvar 4)
+/-- Extend the congruence context by the reflexive branch's existence evidence. -/
 def minorContext : List VExpr := minorBinder :: context
+/-- The reflexive branch: the chosen element equals itself, independently of the proof of existence. -/
 def minor : VExpr := .lam minorBinder
   (.app (.app (.const ``Eq.refl [.param 0]) (.bvar 6)) (choose (.bvar 6) (.bvar 5) (.bvar 2)))
+/-- Use equality elimination on predicates to transport the reflexive chosen-witness equality. -/
 def body : VExpr := .app (.app (.app (.app (.app (.app (.app
   (.const ``Eq.ndrec [.zero, predicateLevel]) (predicateType (.bvar 5))) (.bvar 4))
   motive) minor) (.bvar 3)) (.bvar 2)) (.bvar 0)
@@ -93,6 +111,8 @@ theorem value_typed : env.HasType declaration.uvars [] declaration.value declara
       (VEnv.HasType.lam (by beta_type) (VEnv.HasType.lam (by beta_type) ?_)))))
   exact body_typed eqLookup reflLookup ndrecLookup existsLookup chooseLookup
 
+/-- Extend `ChoiceDefinitions.objects` with the opaque constant `declaration`, without adding a
+reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output ChoiceDefinitions.objects declaration
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment ChoiceDefinitions.objects)

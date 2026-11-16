@@ -20,17 +20,27 @@ deriving instance DecidableEq for VExpr
 deriving instance DecidableEq for VConstant
 deriving instance DecidableEq for VDefEq
 
+/-- Finite syntax for the core's typed definitional-equality judgment, including its local context
+and universe bound. -/
 structure Judgment where
+  /-- Number of universe parameters available to the judgment. -/
   universes : Nat
+  /-- Local variable types, ordered from newest binder to oldest. -/
   context : List VExpr
+  /-- The left expression being compared. -/
   lhs : VExpr
+  /-- The right expression being compared at the same type. -/
   rhs : VExpr
+  /-- The common type at which the two expressions are definitionally equal. -/
   type : VExpr
   deriving DecidableEq
 
+/-- Interpret the finite judgment data in Lean4Lean's existing `IsDefEq` relation. -/
 def Judgment.Holds (env : VEnv) (j : Judgment) : Prop :=
   env.IsDefEq j.universes j.context j.lhs j.rhs j.type
 
+/-- Look up a de Bruijn variable's type, lifting it through the binders crossed during lookup;
+out-of-range indices return `none`. -/
 def lookup : List VExpr → Nat → Option VExpr
   | [], _ => none
   | ty :: _, 0 => some ty.lift
@@ -55,6 +65,8 @@ theorem lookup_iff {Γ : List VExpr} {i : Nat} {ty : VExpr} :
         cases h with
         | succ h => simp [lookup, ih.mpr h]
 
+/-- Finite data for each primitive core inference rule; premises, conclusion, and side conditions
+are defined separately. -/
 inductive Rule where
   | bvar (index : Nat) (type : VExpr)
   | sort (left right : VLevel)
@@ -71,6 +83,7 @@ inductive Rule where
   | equation (equation : VDefEq) (levels : List VLevel)
   deriving DecidableEq
 
+/-- Compute the conclusion determined by a rule's expression data and ambient context. -/
 def Rule.conclusion (U : Nat) (Γ : List VExpr) : Rule → Judgment
   | .bvar i ty => ⟨U, Γ, .bvar i, .bvar i, ty⟩
   | .sort u v => ⟨U, Γ, .sort u, .sort v, .sort (.succ u)⟩
@@ -86,6 +99,7 @@ def Rule.conclusion (U : Nat) (Γ : List VExpr) : Rule → Judgment
   | .proofIrrelevance p h h' => ⟨U, Γ, h, h', p⟩
   | .equation df us => ⟨U, Γ, df.lhs.instL us, df.rhs.instL us, df.type.instL us⟩
 
+/-- Compute the zero to three ordered premises required by a primitive inference rule. -/
 def Rule.premises (U : Nat) (Γ : List VExpr) : Rule → List Judgment
   | .bvar .. | .sort .. | .constant .. | .equation .. => []
   | .symmetry a b ty => [⟨U, Γ, a, b, ty⟩]
@@ -99,6 +113,8 @@ def Rule.premises (U : Nat) (Γ : List VExpr) : Rule → List Judgment
   | .proofIrrelevance p h h' =>
     [⟨U, Γ, p, p, .sort .zero⟩, ⟨U, Γ, h, h, p⟩, ⟨U, Γ, h', h', p⟩]
 
+/-- Check variable lookup, constant/equation membership, and universe constraints not represented as
+typing premises. -/
 def Rule.Conditions (env : VEnv) (U : Nat) (Γ : List VExpr) : Rule → Prop
   | .bvar i ty => lookup Γ i = some ty
   | .sort u v => u.WF U ∧ v.WF U ∧ u ≈ v
@@ -108,7 +124,8 @@ def Rule.Conditions (env : VEnv) (U : Nat) (Γ : List VExpr) : Rule → Prop
   | .equation df us => env.defeqs df ∧ (∀ u ∈ us, u.WF U) ∧ us.length = df.uvars
   | _ => True
 
-local instance : DecidableRel (fun u v : VLevel => u ≈ v) := LevelDecision.decideEquiv
+/-- Use the proved semantic universe-equivalence decision procedure for rule side conditions. -/
+local instance decidableLevelEquiv : DecidableRel (fun u v : VLevel => u ≈ v) := LevelDecision.decideEquiv
 
 instance Rule.decidableConditions (env : VEnv) [DecidablePred env.defeqs]
     (U : Nat) (Γ : List VExpr) (r : Rule) : Decidable (r.Conditions env U Γ) := by

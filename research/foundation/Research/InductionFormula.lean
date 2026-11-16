@@ -28,15 +28,21 @@ theorem formula_replace {n : Nat} (p : Semisentence ℒₒᵣ (n + 1))
     formula (replace p t) = (insert (formula p)).inst (term t) := by
   rw [replace, formula_instantiate, formula_insert]
 
+/-- Replace the induction variable by its arithmetic successor `x + 1`, preserving other parameters. -/
 def next {n : Nat} (p : Semisentence ℒₒᵣ (n + 1)) : Semisentence ℒₒᵣ (n + 1) :=
   replace p (.func .add ![.bvar 0, .func .one ![]])
 
+/-- Instantiate the induction variable with arithmetic zero and remove that variable from the
+context. -/
 def base {n : Nat} (p : Semisentence ℒₒᵣ (n + 1)) : Semisentence ℒₒᵣ n :=
   instantiate p (.func .zero ![])
 
+/-- The universal step premise in negation-normal form: `∀ x, ¬p(x) ∨ p(x + 1)`. -/
 def step {n : Nat} (p : Semisentence ℒₒᵣ (n + 1)) : Semisentence ℒₒᵣ n :=
   .all (.or (∼p) (next p))
 
+/-- The induction axiom in negation-normal form: failure of the base or step, or the universal
+conclusion. -/
 def inductionFormula {n : Nat} (p : Semisentence ℒₒᵣ (n + 1)) : Semisentence ℒₒᵣ n :=
   .or (∼base p) (.or (∼step p) (.all p))
 

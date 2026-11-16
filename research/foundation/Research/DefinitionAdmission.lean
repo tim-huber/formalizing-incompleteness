@@ -9,6 +9,8 @@ namespace VibeMath.Research.DefinitionAdmission
 
 open FiniteCertificates FiniteAdmission
 
+/-- Prepend a definition's header and defining equation to the finite environment; typing and
+freshness are separate obligations. -/
 def output (objects : List VObject) (ci : VDefVal) : List VObject :=
   .defeq ci.toDefEq :: .const ci.name ci.toVConstant :: objects
 

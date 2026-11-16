@@ -12,6 +12,8 @@ namespace VibeMath.Research.LogicalDefinitions
 
 open NativeDeclarationData LogicalAdmission
 
+/-- Core declaration data exported from `Eq.ndrec`. Its header and body require separate admission
+proofs. -/
 def ndrec : VDefVal := nativeDefinition% Eq.ndrec
 
 theorem ndrec_header {env : VEnv}
@@ -64,6 +66,7 @@ theorem ndrec_body {env : VEnv}
   have hh := VEnv.HasType.app (a := .bvar 0) hb (by type_tac)
   exact BetaTyping.convert hh reductionResult
 
+/-- Extend `LogicalAdmission.objects` with the constant and defining equation of `ndrec`. -/
 def ndrecObjects : List VObject := DefinitionAdmission.output LogicalAdmission.objects ndrec
 
 theorem ndrec_step : SafeAdmission.Step (FiniteCertificates.environment LogicalAdmission.objects)
@@ -73,6 +76,8 @@ theorem ndrec_step : SafeAdmission.Step (FiniteCertificates.environment LogicalA
 theorem ndrec_ordered : (FiniteCertificates.environment ndrecObjects).Ordered :=
   ndrec_step.ordered LogicalAdmission.base_ordered
 
+/-- Core declaration data exported from `False.elim`. Its header and body require separate admission
+proofs. -/
 def falseElim : VDefVal := nativeDefinition% False.elim
 
 theorem falseElim_header {env : VEnv}
@@ -91,6 +96,7 @@ theorem falseElim_body {env : VEnv}
   exact BetaTyping.convert hh (by
     refine VEnv.IsDefEq.beta (B := .sort (.param 0)) ?_ ?_ <;> type_tac)
 
+/-- Extend `ndrecObjects` with the constant and defining equation of `falseElim`. -/
 def falseElimObjects : List VObject := DefinitionAdmission.output ndrecObjects falseElim
 
 theorem falseElim_step : SafeAdmission.Step (FiniteCertificates.environment ndrecObjects)
@@ -100,6 +106,8 @@ theorem falseElim_step : SafeAdmission.Step (FiniteCertificates.environment ndre
 theorem falseElim_ordered : (FiniteCertificates.environment falseElimObjects).Ordered :=
   falseElim_step.ordered ndrec_ordered
 
+/-- Core declaration data exported from `And.left`. Its header and body require separate admission
+proofs. -/
 def andLeft : VDefVal := nativeTheorem% And.left
 
 theorem andLeft_header {env : VEnv}
@@ -133,6 +141,8 @@ theorem andLeft_body {env : VEnv}
   exact BetaTyping.convert hp (by
     refine VEnv.IsDefEq.beta (B := .sort .zero) ?_ ?_ <;> type_tac)
 
+/-- Extend `falseElimObjects` with the opaque constant `andLeft`, without adding a reduction
+equation. -/
 def andLeftObjects : List VObject := OpaqueAdmission.output falseElimObjects andLeft
 
 theorem andLeft_step : SafeAdmission.Step (FiniteCertificates.environment falseElimObjects)
@@ -142,6 +152,8 @@ theorem andLeft_step : SafeAdmission.Step (FiniteCertificates.environment falseE
 theorem andLeft_ordered : (FiniteCertificates.environment andLeftObjects).Ordered :=
   andLeft_step.ordered falseElim_ordered
 
+/-- Core declaration data exported from `And.right`. Its header and body require separate admission
+proofs. -/
 def andRight : VDefVal := nativeTheorem% And.right
 
 theorem andRight_header {env : VEnv}
@@ -175,6 +187,8 @@ theorem andRight_body {env : VEnv}
   exact BetaTyping.convert hp (by
     refine VEnv.IsDefEq.beta (B := .sort .zero) ?_ ?_ <;> type_tac)
 
+/-- Extend `andLeftObjects` with the opaque constant `andRight`, without adding a reduction
+equation. -/
 def andRightObjects : List VObject := OpaqueAdmission.output andLeftObjects andRight
 
 theorem andRight_step : SafeAdmission.Step (FiniteCertificates.environment andLeftObjects)
@@ -184,6 +198,8 @@ theorem andRight_step : SafeAdmission.Step (FiniteCertificates.environment andLe
 theorem andRight_ordered : (FiniteCertificates.environment andRightObjects).Ordered :=
   andRight_step.ordered andLeft_ordered
 
+/-- The logical environment after admitting the derived equality and conjunction operations, through
+the right conjunction projection. -/
 def objects : List VObject := andRightObjects
 
 theorem history : SafeAdmission.History (FiniteCertificates.environment LogicalAdmission.objects)

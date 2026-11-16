@@ -15,6 +15,7 @@ namespace VibeMath.Research.LogicalEliminators
 
 open NativeDeclarationData LogicalAdmission BetaTyping
 
+/-- The `Or.elim` header and core body, implemented by `Or.rec` with a constant proposition motive. -/
 def orElim : VDefVal :=
   { name := ``Or.elim, uvars := 0, type := (nativeConstant% Or.elim).type,
     value := vexpr(fun {a b c : Prop} (h : Or a b) (l : a → c) (r : b → c) =>
@@ -57,12 +58,16 @@ theorem orElim_body {env : VEnv}
   exact convert happ (by
     refine VEnv.IsDefEq.beta (B := .sort .zero) ?_ ?_ <;> type_tac)
 
+/-- Extend `LogicalDefinitions.objects` with the opaque constant `orElim`, without adding a
+reduction equation. -/
 def orObjects : List VObject := OpaqueAdmission.output LogicalDefinitions.objects orElim
 
 theorem orElim_step : SafeAdmission.Step (FiniteCertificates.environment LogicalDefinitions.objects)
     (.opaque orElim) (FiniteCertificates.environment orObjects) :=
   OpaqueAdmission.step _ _ (orElim_header rfl) (orElim_body rfl rfl rfl rfl) rfl
 
+/-- The universe-polymorphic `Exists.elim` declaration, implemented by its primitive recursor with a
+constant proposition motive. -/
 def existsElim : VDefVal :=
   { name := ``Exists.elim, uvars := 1, type := (nativeConstant% Exists.elim).type,
     value := vexpr(fun {α : Sort u} {p : α → Prop} {b : Prop}
@@ -113,6 +118,7 @@ theorem existsElim_body {env : VEnv}
   exact convert happ (by
     exact VEnv.IsDefEq.beta (B := .sort .zero) (by type_tac) hmajor)
 
+/-- Extend `orObjects` with the opaque constant `existsElim`, without adding a reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output orObjects existsElim
 
 theorem existsElim_step : SafeAdmission.Step (FiniteCertificates.environment orObjects)

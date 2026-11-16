@@ -15,14 +15,18 @@ open ConstantRenaming
 
 variable (ρ : Equiv.Perm Lean.Name)
 
+/-- Rename a finite constant object's name and type, or all expressions of an equation object. -/
 def object : VObject → VObject
   | .const n ci => .const (ρ n) (constant ρ ci)
   | .defeq df => .defeq (equation ρ df)
 
+/-- Collect the names defined or referenced by one finite object, including its header or equation
+expressions. -/
 def objectNames : VObject → List Lean.Name
   | .const n ci => n :: names ci.type
   | .defeq df => names df.lhs ++ names df.rhs ++ names df.type
 
+/-- Concatenate the name supports of all finite objects, retaining duplicates. -/
 def support (objects : List VObject) : List Lean.Name := objects.flatMap objectNames
 
 theorem lookup (objects : List VObject) (n : Lean.Name) :

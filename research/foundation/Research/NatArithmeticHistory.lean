@@ -12,20 +12,30 @@ open BetaTyping
 open NatBelowDefinition (number below)
 open NatRecursorReduction (successor)
 
+/-- Universe level one, the successor of the proposition universe. -/
 def one : VLevel := .succ .zero
+/-- The universe level of `Nat.below` for the natural-function motive. -/
 def historyLevel : VLevel := NatBelowInstances.level one
+/-- The core function type `Nat → Nat` stored at each arithmetic recursion stage. -/
 def arrow : VExpr := .forallE number number
+/-- The constant natural-function motive used by the addition and multiplication histories. -/
 def motive : VExpr := .lam number arrow
+/-- Apply `Nat.below` to the arithmetic motive at the specified recursion index. -/
 def history (n : VExpr) : VExpr := NatBelowInstances.application one motive n
+/-- Pair the newest natural-function result with the preceding history. -/
 def pairType (n : VExpr) : VExpr := ProductProjectionTyping.product one one arrow (history n)
+/-- Expand the arithmetic history into its primitive `Nat.rec` implementation, with unit base and
+product step. -/
 def expandedHistory (n : VExpr) : VExpr :=
   NatRecursorReduction.recursorAt (.succ one) (.lam number (.sort one)) (.const ``PUnit [one])
     (.lam number (.lam (.sort one)
       (.app (.app (.const ``PProd [one, one]) (.app motive (.bvar 1))) (.bvar 0)))) n
 
+/-- Project the newest stored function from a successor history using the expanded history type. -/
 def projection (n h : VExpr) : VExpr :=
   ProductProjectionTyping.firstCall one one (.app motive n) (expandedHistory n) h
 
+/-- The worker result type taking the index's history to a natural number. -/
 def resultFunction (n : VExpr) : VExpr := .forallE (history n) number
 
 variable {env : VEnv}

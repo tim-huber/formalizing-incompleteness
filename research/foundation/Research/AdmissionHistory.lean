@@ -12,11 +12,16 @@ namespace VibeMath.Research.AdmissionHistory
 
 open FiniteCertificates FiniteAdmission AdmissionCertificates
 
+/-- A declaration paired with its universe and header/body trace certificate. -/
 abbrev Entry := VDecl × Certificate
 
+/-- Check one declaration certificate, then apply its finite-environment update; return `none` on
+failure. -/
 def advance (objects : List VObject) (entry : Entry) : Option (List VObject) :=
   if check objects entry.1 entry.2 then update objects entry.1 else none
 
+/-- Replay entries in order, stopping at the first rejected certificate or failed environment
+update. -/
 def run (objects : List VObject) : List Entry → Option (List VObject)
   | [] => some objects
   | entry :: rest => (advance objects entry).bind (fun next => run next rest)

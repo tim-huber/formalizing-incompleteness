@@ -19,10 +19,15 @@ open FFL.FirstOrder Lean4Lean
 
 namespace VibeMath.Research.LeanSyntax
 
+/-- The core constant `Nat` with no universe arguments. -/
 def natType : VExpr := .const ``Nat []
+/-- The core constant `False` with no universe arguments. -/
 def falseExpr : VExpr := .const ``False []
+/-- The core constant `True` with no universe arguments. -/
 def trueExpr : VExpr := .const ``True []
+/-- Object-level negation as a function from the proposition to falsehood. -/
 def notExpr (p : VExpr) : VExpr := .forallE p falseExpr
+/-- Apply a constant with no universe parameters to two explicit expression arguments. -/
 def binary (name : Lean.Name) (a b : VExpr) : VExpr :=
   .app (.app (.const name []) a) b
 
@@ -35,6 +40,7 @@ def term {n : Nat} : Semiterm ℒₒᵣ Empty n → VExpr
   | .func .add args => binary ``Nat.add (term (args 0)) (term (args 1))
   | .func .mul args => binary ``Nat.mul (term (args 0)) (term (args 1))
 
+/-- Translate arithmetic equality and strict order into their core natural-number predicates. -/
 def relation {arity n : Nat} (r : Language.ORing.Rel arity)
     (args : Fin arity → Semiterm ℒₒᵣ Empty n) : VExpr :=
   match r with
@@ -42,6 +48,8 @@ def relation {arity n : Nat} (r : Language.ORing.Rel arity)
       (term (args 0))) (term (args 1))
   | .lt => binary ``Nat.lt (term (args 0)) (term (args 1))
 
+/-- Translate negation-normal arithmetic formulas into core propositions, preserving the order of
+bound natural-number variables. -/
 def formula {n : Nat} : Semisentence ℒₒᵣ n → VExpr
   | .verum => trueExpr
   | .falsum => falseExpr

@@ -48,6 +48,7 @@ theorem cases_primrec {α σ : Type*} [Primcodable α] [Primcodable σ]
   rintro ⟨a, u⟩
   cases u <;> simp [code, payload, encode, Nat.add_div]
 
+/-- Immediate recursive sublevels, in left-to-right order; zero and parameters have no children. -/
 def children : VLevel → List VLevel
   | .zero | .param _ => []
   | .succ u => [u]
@@ -79,6 +80,7 @@ theorem recursion_primrec {α σ : Type*} [Primcodable α] [Primcodable σ]
     (children_primrec.comp₂ Primrec₂.right) hs
     (fun _ _ _ h => child_code_lt h) he
 
+/-- Fold universe syntax while passing the same auxiliary parameter to each recursive call. -/
 def fold {α σ : Type*} (z : α → σ) (p : α → Nat → σ)
     (s : α → σ → σ) (m im : α → σ × σ → σ) (a : α) : VLevel → σ
   | .zero => z a

@@ -18,29 +18,52 @@ theorem predicates_equal (p : Prop) (hp : p) :
   @funext Prop (fun _ => Prop) (fun x => x = True ∨ p) (fun x => x = False ∨ p)
     (fun _ => propext (Iff.intro (fun _ => Or.inr hp) (fun _ => Or.inr hp)))
 
+/-- Core declaration data exported from `VibeMath.Research.DiaconescuPredicates.predicates_equal`.
+Its header and body require separate admission proofs. -/
 def declaration : VDefVal := nativeTheorem% VibeMath.Research.DiaconescuPredicates.predicates_equal
 
+/-- Universe level one, the successor of the proposition universe. -/
 def one : VLevel := .succ .zero
+/-- The core expression for `Prop`. -/
 def prop : VExpr := .sort .zero
+/-- The constant `Prop`-valued family over propositions, used to instantiate dependent function
+extensionality. -/
 def family : VExpr := .lam prop prop
+/-- The core type `Prop → Prop` of the two Diaconescu predicates. -/
 def predicateType : VExpr := .forallE prop prop
+/-- The dependent function-space expression for the constant proposition family. -/
 def familyType : VExpr := FunctionSpace.function prop family
 
+/-- Equality of propositions, instantiated at the universe of `Prop`. -/
 def eqProp (a b : VExpr) : VExpr := EqualityRules.eqApp one prop a b
+/-- Construct the core disjunction of two propositions. -/
 def disj (a b : VExpr) : VExpr := LeanSyntax.binary ``Or a b
+/-- The predicate `fun x : Prop => x = marker ∨ p`, with free variables lifted under the lambda. -/
 def predicate (marker p : VExpr) : VExpr := .lam prop (disj (eqProp (.bvar 0) marker.lift) p.lift)
+/-- Newest-first context containing a proof of `p` and the proposition `p` itself. -/
 def context : List VExpr := [.bvar 0, prop]
+/-- Extend the assumption context by a proposition at which the predicates are compared. -/
 def pointContext : List VExpr := prop :: context
+/-- The Diaconescu predicate marked by `True`, in the context of an assumed `p`. -/
 def left : VExpr := predicate (.const ``True []) (.bvar 1)
+/-- The Diaconescu predicate marked by `False`, in the same context. -/
 def right : VExpr := predicate (.const ``False []) (.bvar 1)
+/-- The left predicate evaluated at the newest proposition variable. -/
 def leftCase : VExpr := disj (eqProp (.bvar 0) (.const ``True [])) (.bvar 2)
+/-- The right predicate evaluated at the newest proposition variable. -/
 def rightCase : VExpr := disj (eqProp (.bvar 0) (.const ``False [])) (.bvar 2)
+/-- Use the assumed proof of `p` to establish either marked disjunction, ignoring the source
+disjunct. -/
 def implication (marker : VExpr) : VExpr :=
   .app (.app (.app (.const ``Or.inr []) (eqProp (.bvar 1) marker)) (.bvar 3)) (.bvar 2)
+/-- Apply propositional extensionality to the two marked disjunctions, using their common true
+disjunct `p`. -/
 def pointBody : VExpr := .app (.app (.app (.const ``propext []) leftCase) rightCase)
   (.app (.app (.app (.app (.const ``Iff.intro []) leftCase) rightCase)
     (.lam leftCase (implication (.const ``False [])))) (.lam rightCase (implication (.const ``True []))))
+/-- Abstract the proposition variable to obtain pointwise equality of the two predicates. -/
 def pointProof : VExpr := .lam prop pointBody
+/-- Apply function extensionality to the pointwise predicate equality under the assumption `p`. -/
 def body : VExpr := .app (.app (.app (.app (.app (.const ``funext [one, one]) prop) family) left) right) pointProof
 
 theorem native_body : declaration.value = .lam prop (.lam (.bvar 0) body) := rfl
@@ -114,6 +137,8 @@ theorem value_typed : env.HasType declaration.uvars [] declaration.value declara
   VEnv.HasType.lam (by beta_type) (VEnv.HasType.lam (by beta_type)
     (body_typed eqLookup trueLookup falseLookup orLookup inrLookup iffIntroLookup propextLookup funextLookup))
 
+/-- Extend `DiaconescuPrelude.objects` with the opaque constant `declaration`, without adding a
+reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output DiaconescuPrelude.objects declaration
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment DiaconescuPrelude.objects)

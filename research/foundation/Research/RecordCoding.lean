@@ -9,22 +9,28 @@ namespace VibeMath.Research.RecordCoding
 
 open CoreSteps
 
+/-- Represent `VConstant` as `Nat × VExpr`, using the field layout `(c.uvars, c.type)`. The inverse
+reconstructs the original value. -/
 def constantEquivalence : VConstant ≃ Nat × VExpr where
   toFun c := (c.uvars, c.type)
   invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VConstant := Primcodable.ofEquiv _ constantEquivalence
+instance instPrimcodableVConstant : Primcodable VConstant := Primcodable.ofEquiv _ constantEquivalence
 
+/-- Represent `VDefEq` as `Nat × VExpr × VExpr × VExpr`, using the field layout `(d.uvars, d.lhs,
+d.rhs, d.type)`. The inverse reconstructs the original value. -/
 def equationEquivalence : VDefEq ≃ Nat × VExpr × VExpr × VExpr where
   toFun d := (d.uvars, d.lhs, d.rhs, d.type)
   invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VDefEq := Primcodable.ofEquiv _ equationEquivalence
+instance instPrimcodableVDefEq : Primcodable VDefEq := Primcodable.ofEquiv _ equationEquivalence
 
+/-- Represent `Judgment` as `Nat × List VExpr × VExpr × VExpr × VExpr`, using the field layout
+`(j.universes, j.context, j.lhs, j.rhs, j.type)`. The inverse reconstructs the original value. -/
 def judgmentEquivalence : Judgment ≃ Nat × List VExpr × VExpr × VExpr × VExpr where
   toFun j := (j.universes, j.context, j.lhs, j.rhs, j.type)
   invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2.1, p.2.2.2.2⟩
@@ -33,6 +39,8 @@ def judgmentEquivalence : Judgment ≃ Nat × List VExpr × VExpr × VExpr × VE
 
 instance : Primcodable Judgment := Primcodable.ofEquiv _ judgmentEquivalence
 
+/-- Encode a constant object by the left branch containing its name/header pair, and an equation
+object by the right branch containing its equation. -/
 def objectEquivalence : VObject ≃ (Lean.Name × VConstant) ⊕ VDefEq where
   toFun
     | .const n c => .inl (n, c)
@@ -43,7 +51,7 @@ def objectEquivalence : VObject ≃ (Lean.Name × VConstant) ⊕ VDefEq where
   left_inv o := by cases o <;> rfl
   right_inv p := by cases p <;> rfl
 
-instance : Primcodable VObject := Primcodable.ofEquiv _ objectEquivalence
+instance instPrimcodableVObject : Primcodable VObject := Primcodable.ofEquiv _ objectEquivalence
 
 theorem constant_data_primrec : Primrec constantEquivalence := Primrec.of_equiv
 theorem equation_data_primrec : Primrec equationEquivalence := Primrec.of_equiv

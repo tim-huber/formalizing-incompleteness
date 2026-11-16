@@ -11,8 +11,14 @@ namespace VibeMath.Research.ProductDefinitions
 
 open NativeDeclarationData ProductAdmission FiniteCertificates
 
+/-- Core declaration data exported from `PProd.casesOn`. Its header and body require separate
+admission proofs. -/
 def casesOn : VDefVal := nativeDefinition% PProd.casesOn
+/-- Core declaration data exported from `PProd.fst`. Its header and body require separate admission
+proofs. -/
 def fst : VDefVal := nativeDefinition% PProd.fst
+/-- Core declaration data exported from `PProd.snd`. Its header and body require separate admission
+proofs. -/
 def snd : VDefVal := nativeDefinition% PProd.snd
 
 variable {env : VEnv}
@@ -33,16 +39,23 @@ theorem fst_header : fst.toVConstant.WF env := ⟨_, by type_tac⟩
 include pprod in
 theorem snd_header : snd.toVConstant.WF env := ⟨_, by type_tac⟩
 
+/-- The universe-polymorphic core product type at the two ambient universe parameters. -/
 def product (a b : VExpr) : VExpr :=
   .app (.app (.const ``PProd [.param 0, .param 1]) a) b
 
+/-- Newest-first context containing a product value, its second component type, and its first
+component type. -/
 def context : List VExpr := [product (.bvar 1) (.bvar 0), .sort (.param 1), .sort (.param 0)]
 
+/-- Implement the first projection by `PProd.casesOn` with the first component type as constant
+motive. -/
 def fstInner : VExpr :=
   .app (.app (.app (.app (.app (.const ``PProd.casesOn [.param 0, .param 0, .param 1])
     (.bvar 2)) (.bvar 1)) (.lam (product (.bvar 2) (.bvar 1)) (.bvar 3))) (.bvar 0))
     (.lam (.bvar 2) (.lam (.bvar 2) (.bvar 1)))
 
+/-- Implement the second projection by `PProd.casesOn` with the second component type as constant
+motive. -/
 def sndInner : VExpr :=
   .app (.app (.app (.app (.app (.const ``PProd.casesOn [.param 1, .param 0, .param 1])
     (.bvar 2)) (.bvar 1)) (.lam (product (.bvar 2) (.bvar 1)) (.bvar 2))) (.bvar 0))
@@ -106,8 +119,11 @@ theorem snd_body : env.HasType snd.uvars [] snd.value snd.type :=
   VEnv.HasType.lam (by type_tac)
     (VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac) (snd_inner pprod constructorType cases)))
 
+/-- Extend `NatBelowDefinition.objects` with the constant and defining equation of `casesOn`. -/
 def casesObjects := DefinitionAdmission.output NatBelowDefinition.objects casesOn
+/-- Extend `casesObjects` with the constant and defining equation of `fst`. -/
 def fstObjects := DefinitionAdmission.output casesObjects fst
+/-- Extend `fstObjects` with the constant and defining equation of `snd`. -/
 def objects := DefinitionAdmission.output fstObjects snd
 
 theorem casesOn_step : SafeAdmission.Step (environment NatBelowDefinition.objects) (.def casesOn)

@@ -15,6 +15,7 @@ namespace VibeMath.Research.ContextualLogic
 
 open LeanSyntax LeanTyping PropositionalRules
 
+/-- There exists a core proof term of `p` in local context `Γ`, with no universe parameters. -/
 def Derives (env : VEnv) (Γ : List VExpr) (p : VExpr) : Prop :=
   ∃ proof, env.HasType 0 Γ proof p
 

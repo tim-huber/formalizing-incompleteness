@@ -32,13 +32,21 @@ theorem transitivity_nnf (x y z : Nat) :
   implication_nnf (Nat.lt x y) (Nat.lt y z) (Nat.lt x z)
     (strict_trans x y z) (Classical.em (Nat.lt x y)) (Classical.em (Nat.lt y z))
 
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticTransitivity.strict_trans`. Its
+header and body require separate admission proofs. -/
 def strictTransitivity : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticTransitivity.strict_trans
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticTransitivity.implication_nnf`.
+Its header and body require separate admission proofs. -/
 def implicationNNF : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticTransitivity.implication_nnf
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticTransitivity.transitivity_nnf`.
+Its header and body require separate admission proofs. -/
 def transitivityNNF : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticTransitivity.transitivity_nnf
 
 theorem nnf_type : transitivityNNF.type =
     LeanSyntax.formula FFL.FirstOrder.Arithmetic.PeanoMinus.Axiom.ltTrans := rfl
 
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticTransitivity.le_trans`. Its
+header and body require separate admission proofs. -/
 def transitivity : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticTransitivity.le_trans
 
 variable {env : VEnv}
@@ -52,12 +60,18 @@ variable {env : VEnv}
 include natLookup leLookup in
 theorem header : transitivity.toVConstant.WF env := ⟨_, by beta_type⟩
 
+/-- The local context for order transitivity: the two inequality proofs are newest, followed by the
+three natural-number variables. -/
 def context : List VExpr :=
   [le (.bvar 2) (.bvar 1), le (.bvar 2) (.bvar 1), number, number, number]
+/-- The `Nat.le` induction motive that propagates an earlier lower bound along a second inequality. -/
 def motive : VExpr := .lam number (.lam (le (.bvar 4) (.bvar 0)) (le (.bvar 6) (.bvar 1)))
+/-- The transitivity induction step, extending the accumulated inequality with `Nat.le.step`. -/
 def stepValue : VExpr := .lam number (.lam (le (.bvar 4) (.bvar 0))
   (.lam (le (.bvar 6) (.bvar 1))
     (.app (.app (.app (.const ``Nat.le.step []) (.bvar 7)) (.bvar 2)) (.bvar 0))))
+/-- The dependent type of `stepValue`, including the current endpoint, inequality evidence, and
+induction hypothesis. -/
 def stepType : VExpr := .forallE number (.forallE (le (.bvar 4) (.bvar 0))
   (.forallE (.app (.app motive.lift.lift (.bvar 1)) (.bvar 0))
     (.app (.app motive.lift.lift.lift (successor (.bvar 2)))
@@ -187,9 +201,17 @@ theorem nnf_body (S : PropositionalRules.Signature env) :
   have hemQ := S.excluded_middle (p := lt (.bvar 1) (.bvar 0)) (Γ := [number, number, number]) (by beta_type)
   exact VEnv.HasType.app (VEnv.HasType.app hf hemP) hemQ
 
+/-- Extend `ArithmeticOrderBase.objects` with the opaque constant `transitivity`, without adding a
+reduction equation. -/
 def transObjects : List VObject := OpaqueAdmission.output ArithmeticOrderBase.objects transitivity
+/-- Extend `transObjects` with the opaque constant `strictTransitivity`, without adding a reduction
+equation. -/
 def strictObjects : List VObject := OpaqueAdmission.output transObjects strictTransitivity
+/-- Extend `strictObjects` with the opaque constant `implicationNNF`, without adding a reduction
+equation. -/
 def implicationObjects : List VObject := OpaqueAdmission.output strictObjects implicationNNF
+/-- Extend `implicationObjects` with the opaque constant `transitivityNNF`, without adding a
+reduction equation. -/
 def objects : List VObject := OpaqueAdmission.output implicationObjects transitivityNNF
 
 theorem trans_step : SafeAdmission.Step (FiniteCertificates.environment ArithmeticOrderBase.objects)

@@ -8,9 +8,13 @@ namespace VibeMath.Research.FunctionEvaluationReduction
 
 open FunctionSpace FunctionEvaluation BetaTyping
 
+/-- A representative dependent function in the domain/family context. -/
 def functionBinder : VExpr := function (.bvar 1) (.bvar 0)
+/-- Extend the domain/family context by a representative function. -/
 def context : List VExpr := functionBinder :: FunctionSpace.context
+/-- Extend the representative context by an argument from the domain. -/
 def argumentContext : List VExpr := .bvar 2 :: context
+/-- Inject the chosen function into the quotient by pointwise equality. -/
 def representative : VExpr := QuotientReduction.mk level
   (function (.bvar 2) (.bvar 1)) (relation (.param 1) (.bvar 2) (.bvar 1)) (.bvar 0)
 

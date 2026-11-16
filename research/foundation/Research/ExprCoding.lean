@@ -8,6 +8,8 @@ open Lean4Lean
 
 namespace VibeMath.Research.ExprCoding
 
+/-- Encode the six expression constructors by residues modulo six; binary nodes use `Nat.pair`, and
+constant nodes pair the name and universe-list codes. -/
 def encode : VExpr → Nat
   | .bvar i => 6 * i
   | .sort u => 6 * Encodable.encode u + 1
@@ -16,9 +18,13 @@ def encode : VExpr → Nat
   | .lam a b => 6 * Nat.pair (encode a) (encode b) + 4
   | .forallE a b => 6 * Nat.pair (encode a) (encode b) + 5
 
+/-- Reconstruct a binary expression node: tag three is application, four is lambda, and the
+remaining binary tag is forall. -/
 def binary (tag : Nat) (a b : VExpr) : VExpr :=
   if tag = 3 then .app a b else if tag = 4 then .lam a b else .forallE a b
 
+/-- Decode an expression code by its tag and recursively smaller unpaired payloads; invalid name or
+level-list encodings return `none`. -/
 def decode (n : Nat) : Option VExpr :=
   if hn : n = 0 then some (.bvar 0)
   else if n % 6 = 0 then some (.bvar (n / 6))
@@ -78,8 +84,9 @@ theorem encode_decode {n : Nat} {e : VExpr} (h : decode n = some e) : encode e =
       simp only [binary]
       split_ifs <;> simp only [encode, ea, eb, Nat.pair_unpair] <;> omega
 
-instance : Encodable VExpr := ⟨encode, decode, decode_encode⟩
+instance instEncodableVExpr : Encodable VExpr := ⟨encode, decode, decode_encode⟩
 
+/-- Recognize the image of `encode` without constructing the decoded expression. -/
 def valid (n : Nat) : Bool :=
   if hn : n = 0 then true
   else if n % 6 = 0 then true
@@ -152,7 +159,7 @@ theorem valid_primrec : Primrec valid := by
       simp [List.getD_eq_getElem?_getD, hl, hr])
   exact h.comp (Primrec.const ()) Primrec.id
 
-instance : Primcodable VExpr where
+instance instPrimcodableVExpr : Primcodable VExpr where
   prim := Primrec.nat_iff.mp <|
     (Primrec.cond valid_primrec Primrec.succ (Primrec.const 0)).of_eq fun n => by
       change (bif valid n then n + 1 else 0) = Encodable.encode (decode n)

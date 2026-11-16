@@ -57,6 +57,7 @@ theorem cases_primrec {α σ : Type*} [Primcodable α] [Primcodable σ]
   rintro ⟨x, e⟩
   cases e <;> simp [tag, payload, leftCode, rightCode, names, exprs, encode, Nat.add_div]
 
+/-- Immediate expression subterms in domain/function-first order; leaves have no children. -/
 def children : VExpr → List VExpr
   | .bvar _ | .sort _ | .const _ _ => []
   | .app a b | .lam a b | .forallE a b => [a, b]

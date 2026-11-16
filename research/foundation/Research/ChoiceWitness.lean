@@ -13,32 +13,48 @@ namespace VibeMath.Research.ChoiceWitness
 
 open NativeDeclarationData ClassicalAdmission LogicalAdmission BetaTyping
 
+/-- The core subtype of elements of `α` satisfying `p`, at the ambient universe parameter. -/
 def subtype (α p : VExpr) : VExpr := .app (.app (.const ``Subtype [.param 0]) α) p
+/-- Eta-expand `p` into a lambda over `α`, lifting its free variables under the binder. -/
 def predicate (α p : VExpr) : VExpr := .lam α (.app p.lift (.bvar 0))
+/-- The core proposition asserting that an element of `α` satisfies the eta-expanded predicate. -/
 def existential (α p : VExpr) : VExpr := .app (.app (.const ``Exists [.param 0]) α) (predicate α p)
+/-- Newest-first context containing existential evidence, its predicate, and the predicate's domain. -/
 def context : List VExpr := [existential (.bvar 1) (.bvar 0),
   .forallE (.bvar 0) (.sort .zero), .sort (.param 0)]
+/-- The universe `max 1 u` inhabited by a subtype of `Sort u`. -/
 def subtypeLevel : VLevel := .max (.succ .zero) (.param 0)
+/-- The proposition that the subtype of satisfying witnesses is nonempty. -/
 def target (α p : VExpr) : VExpr :=
   .app (.const ``Nonempty [subtypeLevel]) (subtype α (predicate α p))
 
+/-- Package the witness and its predicate proof into `Subtype.mk` inside the existential-elimination
+branch. -/
 def constructor : VExpr :=
   .app (.app (.app (.app (.const ``Subtype.mk [.param 0]) (.bvar 4))
     (predicate (.bvar 4) (.bvar 3))) (.bvar 1)) (.bvar 0)
+/-- Turn an existential witness and its proof into evidence that the corresponding subtype is
+nonempty. -/
 def branch : VExpr := .lam (.bvar 2) (.lam (.app (.bvar 2) (.bvar 0))
   (.app (.app (.const ``Nonempty.intro [subtypeLevel])
     (subtype (.bvar 4) (predicate (.bvar 4) (.bvar 3)))) constructor))
+/-- Eliminate existential evidence into `Nonempty` using `branch`, without eliminating a proposition
+into arbitrary data. -/
 def body : VExpr := .app (.app (.app (.app (.app (.const ``Exists.elim [.param 0])
   (.bvar 2)) (.bvar 1)) (target (.bvar 2) (.bvar 1))) (.bvar 0)) branch
 
 -- This exact private header belongs to the pinned native definition below.
 set_option linter.auxLemma false in
+/-- The auxiliary declaration supplying the nonempty subtype required by indefinite description,
+with its explicit core proof body. -/
 def witness : VDefVal :=
   { name := ``Classical.indefiniteDescription._proof_1, uvars := 1,
     type := (nativeConstant% Classical.indefiniteDescription._proof_1).type,
     value := .lam (.sort (.param 0)) (.lam (.forallE (.bvar 0) (.sort .zero))
       (.lam (existential (.bvar 1) (.bvar 0)) body)) }
 
+/-- Core declaration data exported from `Classical.indefiniteDescription`. Its header and body
+require separate admission proofs. -/
 def description : VDefVal := nativeDefinition% Classical.indefiniteDescription
 
 variable {env : VEnv}
@@ -89,7 +105,10 @@ theorem description_header : description.toVConstant.WF env := ⟨_, by type_tac
 include existsLookup subtypeLookup choiceLookup witnessLookup in
 theorem description_body : env.HasType description.uvars [] description.value description.type := by type_tac
 
+/-- Extend `FunctionExtensionality.objects` with the opaque constant `witness`, without adding a
+reduction equation. -/
 def witnessObjects : List VObject := OpaqueAdmission.output FunctionExtensionality.objects witness
+/-- Extend `witnessObjects` with the constant and defining equation of `description`. -/
 def objects : List VObject := DefinitionAdmission.output witnessObjects description
 
 theorem witness_step : SafeAdmission.Step (FiniteCertificates.environment FunctionExtensionality.objects)

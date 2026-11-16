@@ -13,15 +13,20 @@ namespace VibeMath.Research.EqualityRules
 open LeanSyntax LeanTyping PropositionalRules ContextualLogic
 open Induction (zeroExpr succExpr)
 
+/-- Apply universe-polymorphic core equality to a type and two terms. -/
 def eqApp (level : VLevel) (α a b : VExpr) : VExpr :=
   .app (.app (.app (.const ``Eq [level]) α) a) b
 
+/-- Core equality specialized to natural numbers. -/
 def natEq (a b : VExpr) : VExpr := eqApp (.succ .zero) natType a b
 
+/-- The exact universe-polymorphic header of reflexivity: every term equals itself. -/
 def eqReflType : VExpr :=
   .forallE (.sort (.param 0)) (.forallE (.bvar 0)
     (eqApp (.param 0) (.bvar 1) (.bvar 0) (.bvar 0)))
 
+/-- The dependent equality-elimination header, with result universe first and domain universe
+second. -/
 def eqNdrecType : VExpr :=
   .forallE (.sort (.param 1))
     (.forallE (.bvar 0)
@@ -31,6 +36,7 @@ def eqNdrecType : VExpr :=
             (.forallE (eqApp (.param 1) (.bvar 4) (.bvar 3) (.bvar 0))
               (.app (.bvar 3) (.bvar 1)))))))
 
+/-- The arithmetic header asserting `n + 1 = Nat.succ n` for every natural number. -/
 def addOneType : VExpr :=
   .forallE natType (natEq (binary ``Nat.add (.bvar 0) (.app succExpr zeroExpr))
     (.app succExpr (.bvar 0)))

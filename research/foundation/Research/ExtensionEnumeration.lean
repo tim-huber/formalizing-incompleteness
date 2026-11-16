@@ -17,8 +17,12 @@ open CoreSteps FiniteCertificates AdmissionHistory
 def Derivable (initial : VEnv) (j : Judgment) : Prop :=
   ∃ ds env', SafeAdmission.History initial ds env' ∧ j.Holds env'
 
+/-- A list of certified declaration entries followed by the numerical code of a proof trace in the
+resulting environment. -/
 abbrev Certificate := List Entry × Nat
 
+/-- Replay the certified history, then check the final trace against judgment `j` in the resulting
+finite environment. -/
 def check (initial : List VObject) (j : Judgment) (c : Certificate) : Bool :=
   match run initial c.1 with
   | none => false

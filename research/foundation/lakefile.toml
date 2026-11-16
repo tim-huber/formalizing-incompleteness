@@ -1,6 +1,8 @@
 name = "vibemath_foundation"
 version = "0.1.0"
 defaultTargets = ["Research"]
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["--no-build", "Research"]
 
 [[require]]
 name = "Foundation"

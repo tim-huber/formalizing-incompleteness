@@ -8,6 +8,8 @@ namespace VibeMath.Research.NatMulDefinition
 
 open NativeDeclarationData
 
+/-- Core declaration data exported from `Nat.mul`. Its header and body require separate admission
+proofs. -/
 def multiplication : VDefVal := nativeDefinition% Nat.mul
 
 variable {env : VEnv}
@@ -23,6 +25,7 @@ include nat belowLookup brecLookup workerLookup in
 theorem body : env.HasType multiplication.uvars [] multiplication.value multiplication.type :=
   NatAddDefinition.wrapper_typed nat belowLookup brecLookup ``Nat.mul._f workerLookup
 
+/-- Extend `NatMulWorker.objects` with the constant and defining equation of `multiplication`. -/
 def objects : List VObject := DefinitionAdmission.output NatMulWorker.objects multiplication
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatMulWorker.objects) (.def multiplication)

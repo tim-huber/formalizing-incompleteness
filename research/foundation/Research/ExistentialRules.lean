@@ -16,9 +16,12 @@ namespace VibeMath.Research.ExistentialRules
 
 open LeanSyntax LeanTyping LeanTyping.Signature
 
+/-- Existential quantification over natural numbers in core syntax. -/
 def existsApp (predicate : VExpr) : VExpr :=
   .app (.app (.const ``Exists [.succ .zero]) natType) predicate
 
+/-- The universe-polymorphic header introducing an existential from a witness and its predicate
+proof. -/
 def existsIntroType : VExpr :=
   .forallE (.sort (.param 0))
     (.forallE (.forallE (.bvar 0) propType)
@@ -26,6 +29,7 @@ def existsIntroType : VExpr :=
         (.forallE (.app (.bvar 1) (.bvar 0))
           (.app (.app (.const ``Exists [.param 0]) (.bvar 3)) (.bvar 2)))))
 
+/-- Construct an existential proof over natural numbers from the explicit witness and proof term. -/
 def existsIntroTerm (predicate witness proof : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``Exists.intro [.succ .zero]) natType)
     predicate) witness) proof
@@ -41,9 +45,12 @@ def existsElimType : VExpr :=
             (.forallE (.bvar 3) (.forallE (.app (.bvar 3) (.bvar 0)) (.bvar 3)))
             (.bvar 2)))))
 
+/-- The type of an existential-elimination branch: a natural-number witness and its predicate proof
+imply the lifted conclusion. -/
 def branchType (predicate conclusion : VExpr) : VExpr :=
   .forallE natType (.forallE (.app predicate.lift (.bvar 0)) (conclusion.liftN 2))
 
+/-- Apply existential elimination over natural numbers to a major premise and a branch proof. -/
 def existsElimTerm (predicate conclusion major branch : VExpr) : VExpr :=
   .app (.app (.app (.app (.app (.const ``Exists.elim [.succ .zero]) natType)
     predicate) conclusion) major) branch

@@ -11,6 +11,8 @@ open NativeDeclarationData NatBrecOnGo
 open NatBelowDefinition (number level below)
 open NatBelowReduction (motiveType application)
 
+/-- Core declaration data exported from `Nat.brecOn`. Its header and body require separate admission
+proofs. -/
 def brecOn : VDefVal := nativeDefinition% Nat.brecOn
 
 variable {env : VEnv}
@@ -25,6 +27,7 @@ theorem header : brecOn.toVConstant.WF env := ⟨_, by type_tac⟩
 include nat belowLookup goLookup fstLookup in
 theorem body : env.HasType brecOn.uvars [] brecOn.value brecOn.type := by type_tac
 
+/-- Extend `NatBrecOnGo.objects` with the constant and defining equation of `brecOn`. -/
 def objects : List VObject := DefinitionAdmission.output NatBrecOnGo.objects brecOn
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatBrecOnGo.objects) (.def brecOn)

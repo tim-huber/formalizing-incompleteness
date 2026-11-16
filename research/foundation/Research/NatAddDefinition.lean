@@ -10,12 +10,19 @@ namespace VibeMath.Research.NatAddDefinition
 open NativeDeclarationData BetaTyping NatArithmeticHistory
 open NatBelowDefinition (number below)
 
+/-- Core declaration data exported from `Nat.add`. Its header and body require separate admission
+proofs. -/
 def addition : VDefVal := nativeDefinition% Nat.add
 
+/-- The two natural-number operands, stored newest binder first for the addition wrapper. -/
 def context : List VExpr := [number, number]
+/-- The dependent worker type: a recursion index, its stored history, and the motive's result at
+that index. -/
 def rawWorkerType : VExpr := .forallE number
   (.forallE (history (.bvar 0)) (.app motive (.bvar 1)))
 
+/-- Build the two-argument addition wrapper from `Nat.brecOn` and the named worker, recursing on the
+second operand. -/
 def wrapperBody (workerName : Lean.Name) : VExpr :=
   .lam number (.lam number (.app
     (.app (.app (.app (.const ``Nat.brecOn [one]) motive) (.bvar 0)) (.const workerName [])) (.bvar 1)))
@@ -57,6 +64,7 @@ include nat belowLookup brecLookup workerLookup in
 theorem body : env.HasType addition.uvars [] addition.value addition.type :=
   wrapper_typed nat belowLookup brecLookup ``Nat.add._f workerLookup
 
+/-- Extend `NatAddWorker.objects` with the constant and defining equation of `addition`. -/
 def objects : List VObject := DefinitionAdmission.output NatAddWorker.objects addition
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatAddWorker.objects) (.def addition)

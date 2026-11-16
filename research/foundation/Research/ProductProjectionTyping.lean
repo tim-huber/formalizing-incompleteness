@@ -10,13 +10,18 @@ namespace VibeMath.Research.ProductProjectionTyping
 
 open ProductAdmission
 
+/-- Form a core product at explicitly supplied component universes. -/
 def product (u v : VLevel) (A B : VExpr) : VExpr := .app (.app (.const ``PProd [u, v]) A) B
 
+/-- Substitute both component types and the pair into the projection context, placing the pair at
+index zero. -/
 def arguments (A B p : VExpr) : VExpr.Subst := ((VExpr.Subst.id.cons A).cons B).cons p
 
+/-- Instantiate the first projection's expanded body at concrete universes, types, and pair. -/
 def first (u v : VLevel) (A B p : VExpr) : VExpr :=
   (ProductDefinitions.fstInner.instL [u, v]).subst (arguments A B p)
 
+/-- Instantiate the second projection's expanded body at concrete universes, types, and pair. -/
 def second (u v : VLevel) (A B p : VExpr) : VExpr :=
   (ProductDefinitions.sndInner.instL [u, v]).subst (arguments A B p)
 
@@ -65,6 +70,7 @@ theorem second_typed {U : Nat} {Γ : List VExpr} {u v : VLevel} {A B p : VExpr}
   have out := h.subst ordered (arguments_typed pprod hu hv hA hB hp) contextWF
   simpa [second, VExpr.instL, VExpr.subst, arguments, VExpr.Subst.cons] using out
 
+/-- Apply the admitted `PProd.fst` constant to explicit component types and a pair. -/
 def firstCall (u v : VLevel) (A B p : VExpr) : VExpr :=
   .app (.app (.app (.const ``PProd.fst [u, v]) A) B) p
 

@@ -8,6 +8,8 @@ namespace VibeMath.Research.NatLtDefinition
 
 open NativeDeclarationData
 
+/-- Core declaration data exported from `Nat.lt`. Its header and body require separate admission
+proofs. -/
 def lessThan : VDefVal := nativeDefinition% Nat.lt
 
 variable {env : VEnv}
@@ -21,6 +23,7 @@ theorem header : lessThan.toVConstant.WF env := ⟨_, by type_tac⟩
 include nat succ le in
 theorem body : env.HasType lessThan.uvars [] lessThan.value lessThan.type := by type_tac
 
+/-- Extend `NatLeAdmission.objects` with the constant and defining equation of `lessThan`. -/
 def objects : List VObject := DefinitionAdmission.output NatLeAdmission.objects lessThan
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatLeAdmission.objects) (.def lessThan)

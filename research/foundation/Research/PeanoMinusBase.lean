@@ -15,6 +15,8 @@ namespace VibeMath.Research.PeanoMinusBase
 
 open Arithmetic.PeanoMinus
 
+/-- Target proofs of each of the seventeen translated PA-minus axioms; the bundle records arithmetic
+strength without assuming target consistency. -/
 structure Proofs (env : VEnv) : Prop where
   addZero : LeanTarget.Provable env (LeanSyntax.formula Axiom.addZero)
   addAssoc : LeanTarget.Provable env (LeanSyntax.formula Axiom.addAssoc)

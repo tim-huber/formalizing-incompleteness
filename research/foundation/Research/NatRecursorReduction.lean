@@ -13,16 +13,25 @@ namespace VibeMath.Research.NatRecursorReduction
 
 open NatAdmission BetaTyping
 
+/-- The core constant `Nat` with no universe arguments. -/
 def number : VExpr := .const ``Nat []
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zero : VExpr := .const ``Nat.zero []
+/-- Apply natural-number successor in core syntax. -/
 def successor (n : VExpr) : VExpr := .app (.const ``Nat.succ []) n
 
+/-- The type of the natural-number recursor's family in the ambient result universe. -/
 def motiveType : VExpr := .forallE number (.sort (.param 0))
+/-- The recursor step type, lifting free variables beneath the index and induction-hypothesis
+binders. -/
 def stepType (m : VExpr) : VExpr := .forallE number
   (.forallE (.app m.lift (.bvar 0)) (.app (m.liftN 2) (successor (.bvar 1))))
+/-- Newest-first context containing the recursor step, base case, and motive. -/
 def zeroContext : List VExpr := [stepType (.bvar 1), .app (.bvar 0) zero, motiveType]
+/-- Extend the recursor context by the predecessor of the successor being reduced. -/
 def succContext : List VExpr := number :: zeroContext
 
+/-- Apply `Nat.rec` at the ambient universe parameter to its motive, base, step, and index. -/
 def recursor (m z s n : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``Nat.rec [.param 0]) m) z) s) n
 
@@ -66,9 +75,11 @@ include nat succLookup in
 private theorem step_isType : env.IsType 1 [.app (.bvar 0) zero, motiveType] (stepType (.bvar 1)) :=
   ⟨_, by type_tac⟩
 
+/-- Apply `Nat.rec` with an explicitly supplied result universe. -/
 def recursorAt (u : VLevel) (m z s n : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``Nat.rec [u]) m) z) s) n
 
+/-- Substitute motive, base, and step into the recursor context, with the step at index zero. -/
 def arguments (m z s : VExpr) : VExpr.Subst := ((VExpr.Subst.id.cons m).cons z).cons s
 
 include nat zeroLookup succLookup in

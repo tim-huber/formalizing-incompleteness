@@ -19,11 +19,13 @@ open CoreCertificates FiniteCertificates
 private def natType : VExpr := .const ``Nat []
 private def zero : VExpr := .const ``Nat.zero []
 
+/-- A two-premise certificate reducing the identity function applied to zero by the core beta rule. -/
 def betaIdentity : Tree :=
   .two ⟨0, [], .beta natType (.bvar 0) natType zero⟩
     (.leaf ⟨0, [natType], .bvar 0 natType⟩)
     (.leaf ⟨0, [], .constant ``Nat.zero ⟨0, natType⟩ [] []⟩)
 
+/-- The minimal `Nat` and `Nat.zero` headers needed by the beta-certificate fixture. -/
 def numberDeclarations : List VObject :=
   [.const ``Nat ⟨0, .sort (.succ .zero)⟩, .const ``Nat.zero ⟨0, natType⟩]
 
@@ -31,6 +33,7 @@ theorem accepts_beta : FiniteCertificates.check numberDeclarations betaIdentity 
 
 theorem rejects_missing_constant : FiniteCertificates.check [] betaIdentity = false := by decide
 
+/-- A sort-equivalence certificate for `imax u 0 = 0`, with an explicit universe-parameter bound. -/
 def imaxZero (universes : Nat) : Tree :=
   .leaf ⟨universes, [], .sort (.imax (.param 0) .zero) .zero⟩
 

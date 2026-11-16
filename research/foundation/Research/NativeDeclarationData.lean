@@ -76,8 +76,14 @@ private def exportExpression (current : Name) (levelParams : List Name) (e : Exp
     throwError "Native expansion changed the expression"
   Lean4Lean.Meta.ofExpr levelParams {} expanded
 
+/-- Quote a native constant's universe count and type as a core header; no admission or correctness
+certificate is produced. -/
 syntax "nativeConstant% " ident : term
+/-- Export a native safe definition as core header/body data, checking projection and literal
+expansions for native definitional equality. -/
 syntax "nativeDefinition% " ident : term
+/-- Export a native theorem's header and proof body as core data for a separate opaque-admission
+proof. -/
 syntax "nativeTheorem% " ident : term
 
 elab_rules : term

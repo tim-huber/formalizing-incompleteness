@@ -15,10 +15,13 @@ def Regular : VDecl → Prop
   | .def _ | .opaque _ | .example _ => True
   | _ => False
 
+/-- The singleton name introduced by a definition or opaque declaration; other declaration kinds
+contribute nothing to this replay helper. -/
 def introduced : VDecl → List Lean.Name
   | .def ci | .opaque ci => [ci.name]
   | _ => []
 
+/-- Concatenate the introduced definition/opaque names in declaration order. -/
 def newNames (ds : List VDecl) : List Lean.Name := ds.flatMap introduced
 
 private theorem addConst_fresh {env env' : VEnv} {n : Lean.Name} {ci : VConstant}

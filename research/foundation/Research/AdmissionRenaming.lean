@@ -14,15 +14,21 @@ open ConstantRenaming
 
 variable (ρ : Equiv.Perm Lean.Name)
 
+/-- Rename a declaration's own constant name and every constant in its type, preserving universe
+parameters. -/
 def constVal (ci : VConstVal) : VConstVal :=
   { name := ρ ci.name, uvars := ci.uvars, type := expr ρ ci.type }
 
+/-- Rename a definition's header and body with the same constant-name map. -/
 def defVal (ci : VDefVal) : VDefVal :=
   { toVConstVal := constVal ρ ci.toVConstVal, value := expr ρ ci.value }
 
+/-- Rename an inductive type's header and all its constructor headers. -/
 def inductiveType (ci : VInductiveType) : VInductiveType :=
   { toVConstVal := constVal ρ ci.toVConstVal, ctors := ci.ctors.map (constVal ρ) }
 
+/-- Rename all constant references and declared names throughout a declaration; quotient admission
+carries no names to transform. -/
 def declaration : VDecl → VDecl
   | .axiom ci => .axiom (constVal ρ ci)
   | .def ci => .def (defVal ρ ci)
@@ -41,6 +47,7 @@ def protectedNames : List Lean.Name :=
   names quotLiftConst.type ++ names quotIndConst.type ++
   names quotDefEq.lhs ++ names quotDefEq.rhs ++ names quotDefEq.type
 
+/-- The renaming leaves every name protected by the declaration-admission policy unchanged. -/
 def FixesPolicy : Prop := ∀ n ∈ protectedNames, ρ n = n
 
 private theorem fixed_expr (h : FixesPolicy ρ) (e : VExpr)

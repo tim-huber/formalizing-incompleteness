@@ -11,11 +11,17 @@ namespace VibeMath.Research.NatLeAdmission
 
 open NativeDeclarationData VEnv
 
+/-- The universe count and core type of native `Nat.le`, used for exact signature comparison. -/
 def leConstant : VConstant := nativeConstant% Nat.le
+/-- The universe count and core type of native `Nat.le.refl`, used for exact signature comparison. -/
 def reflConstant : VConstant := nativeConstant% Nat.le.refl
+/-- The universe count and core type of native `Nat.le.step`, used for exact signature comparison. -/
 def stepConstant : VConstant := nativeConstant% Nat.le.step
+/-- The universe count and core type of native `Nat.le.rec`, used for exact signature comparison. -/
 def recConstant : VConstant := nativeConstant% Nat.le.rec
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def reflEquation : VDefEq :=
   vdefeq((n : Nat) (motive : (a : Nat) → Nat.le n a → Prop)
     (r : motive n (@Nat.le.refl n))
@@ -23,6 +29,8 @@ def reflEquation : VDefEq :=
       motive (Nat.succ m) (@Nat.le.step n m h)) =>
     @Nat.le.rec n motive r (@s) n (@Nat.le.refl n) ≡ r)
 
+/-- The core computation equation for the displayed recursor applied to its constructor, with
+explicit binders and universe parameters. -/
 def stepEquation : VDefEq :=
   vdefeq((n : Nat) (motive : (a : Nat) → Nat.le n a → Prop)
     (r : motive n (@Nat.le.refl n))
@@ -31,6 +39,8 @@ def stepEquation : VDefEq :=
     @Nat.le.rec n motive r (@s) (Nat.succ m) (@Nat.le.step n m h) ≡
       @s m h (@Nat.le.rec n motive r (@s) m h))
 
+/-- Insert the exact headers for `Nat.le`, `Nat.le.refl`, `Nat.le.step`, `Nat.le.rec`, then the
+displayed computation equations if any. An occupied constant name causes failure. -/
 def add (env : VEnv) : Option VEnv := do
   let env ← env.addConst ``Nat.le leConstant
   let env ← env.addConst ``Nat.le.refl reflConstant
@@ -52,6 +62,8 @@ theorem ordered {env env' : VEnv} (henv : env.Ordered)
   rintro ⟨recursor, step, reflexivity, le, nat, succ, _⟩ ⟨⟩
   refine .defeq (.defeq henv ⟨?_, ?_⟩) ⟨?_, ?_⟩ <;> type_tac
 
+/-- Extend `NatMulDefinition.objects` with `Nat.le.rec`, `Nat.le.step`, `Nat.le.refl`, `Nat.le` and
+the computation equations listed here, in lookup order. -/
 def objects : List VObject :=
   [.defeq stepEquation, .defeq reflEquation,
     .const ``Nat.le.rec recConstant, .const ``Nat.le.step stepConstant,

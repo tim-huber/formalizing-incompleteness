@@ -15,45 +15,59 @@ namespace VibeMath.Research.PropositionalRules
 
 open LeanSyntax LeanTyping
 
+/-- Nondependent implication, lifting the conclusion beneath the premise binder. -/
 def arrow (p q : VExpr) : VExpr := .forallE p q.lift
 
+/-- The core header for building a conjunction from proofs of its two propositions. -/
 def andIntroType : VExpr :=
   .forallE propType (.forallE propType
     (.forallE (.bvar 1) (.forallE (.bvar 1) (binary ``And (.bvar 3) (.bvar 2)))))
 
+/-- The core header extracting the left conjunct. -/
 def andLeftType : VExpr :=
   .forallE propType (.forallE propType
     (.forallE (binary ``And (.bvar 1) (.bvar 0)) (.bvar 2)))
 
+/-- The core header extracting the right conjunct. -/
 def andRightType : VExpr :=
   .forallE propType (.forallE propType
     (.forallE (binary ``And (.bvar 1) (.bvar 0)) (.bvar 1)))
 
+/-- The core header injecting a proof into the left disjunct. -/
 def orLeftType : VExpr :=
   .forallE propType (.forallE propType
     (.forallE (.bvar 1) (binary ``Or (.bvar 2) (.bvar 1))))
 
+/-- The core header injecting a proof into the right disjunct. -/
 def orRightType : VExpr :=
   .forallE propType (.forallE propType
     (.forallE (.bvar 0) (binary ``Or (.bvar 2) (.bvar 1))))
 
+/-- The core disjunction-elimination header with a proposition-valued conclusion and two implication
+branches. -/
 def orElimType : VExpr :=
   .forallE propType (.forallE propType (.forallE propType
     (.forallE (binary ``Or (.bvar 2) (.bvar 1))
       (.forallE (arrow (.bvar 3) (.bvar 1))
         (.forallE (arrow (.bvar 3) (.bvar 2)) (.bvar 3))))))
 
+/-- The universe-polymorphic header eliminating falsehood into an arbitrary sort. -/
 def falseElimType : VExpr :=
   .forallE (.sort (.param 0)) (.forallE falseExpr (.bvar 1))
 
+/-- The core type `Prop → Prop` of the named negation connective. -/
 def negationType : VExpr := .forallE propType propType
 
+/-- The defining equation identifying the named `Not` constant with implication to falsehood. -/
 def negationEquation : VDefEq :=
   ⟨0, .const ``Not [], .lam propType (notExpr (.bvar 0)), negationType⟩
 
+/-- The header `∀ p : Prop, p ∨ Not p`, using the named negation constant. -/
 def excludedMiddleType : VExpr :=
   .forallE propType (binary ``Or (.bvar 0) (.app (.const ``Not []) (.bvar 0)))
 
+/-- Exact headers and the negation equation needed to construct proofs with the propositional
+connectives and excluded middle. -/
 structure Signature (env : VEnv) : Prop where
   truth : env.constants ``True.intro = some ⟨0, trueExpr⟩
   falseElim : env.constants ``False.elim = some ⟨1, falseElimType⟩
@@ -68,6 +82,7 @@ structure Signature (env : VEnv) : Prop where
   orConst : env.constants ``Or = some ⟨0, binaryConnective⟩
   negationDefinition : env.defeqs negationEquation
 
+/-- Apply a universe-monomorphic logical constant to two proposition arguments. -/
 def app₂ (name : Lean.Name) (p q : VExpr) : VExpr :=
   .app (.app (.const name []) p) q
 

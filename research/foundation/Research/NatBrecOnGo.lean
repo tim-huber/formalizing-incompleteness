@@ -13,30 +13,47 @@ open NatBelowDefinition (number level below)
 open NatBelowReduction (motiveType zero unitType application product)
 open NatRecursorReduction (successor)
 
+/-- Core declaration data exported from `Nat.brecOn.go`. Its header and body require separate
+admission proofs. -/
 def go : VDefVal := nativeDefinition% Nat.brecOn.go
 
+/-- Pair the current motive result with the complete history of earlier results. -/
 def resultType (m n : VExpr) : VExpr := product (.app m n) (application m n)
+/-- The primitive-recursion motive producing a result/history pair at each natural-number index. -/
 def recMotive (m : VExpr) : VExpr := .lam number (resultType m.lift (.bvar 0))
+/-- The course-of-values step type: from an index and its history, produce the motive at that index. -/
 def functionType (m : VExpr) : VExpr := .forallE number
   (.forallE (application m.lift (.bvar 0)) (.app (m.liftN 2) (.bvar 1)))
+/-- The unique inhabitant of the empty history type. -/
 def unit : VExpr := .const ``PUnit.unit [level]
+/-- Construct a result/history pair with the explicit result and history types. -/
 def pair (A B a b : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``PProd.mk [.param 0, level]) A) B) a) b
 
+/-- At zero, call the course-of-values function on the empty history and retain that history in the
+pair. -/
 def zeroValue (m f : VExpr) : VExpr :=
   pair (.app m zero) unitType (.app (.app f zero) unit) unit
 
+/-- At a successor, compute the new result from the previous pair and retain that pair as the new
+history. -/
 def stepBody (m f n ih : VExpr) : VExpr :=
   pair (.app m (successor n)) (resultType m n) (.app (.app f (successor n)) ih) ih
 
+/-- The course-of-values function's type in the motive/index context. -/
 def functionDomain : VExpr := functionType (.bvar 1)
+/-- Newest-first context containing the course-of-values function, index, and motive. -/
 def context : List VExpr := [functionDomain, number, motiveType]
+/-- The normalized primitive-recursion step type on result/history pairs. -/
 def normalStep : VExpr := .forallE number
   (.forallE (resultType (.bvar 3) (.bvar 0)) (resultType (.bvar 4) (successor (.bvar 1))))
+/-- Extract the body below the three binders of the exported `go` declaration; later shape checks
+exclude the fallback. -/
 def computationBody : VExpr := match go.value with
   | .lam _ (.lam _ (.lam _ b)) => b
   | _ => .sort .zero
 
+/-- Abstract the predecessor and its result/history pair from the successor-step construction. -/
 def stepValue : VExpr := .lam number
   (.lam (resultType (.bvar 3) (.bvar 0)) (stepBody (.bvar 4) (.bvar 2) (.bvar 1) (.bvar 0)))
 
@@ -177,6 +194,7 @@ theorem body (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)
     (computation_body nat zeroLookup succLookup recLookup punit unitLookup pprod mkLookup belowLookup
       ordered equation zeroEquation succEquation)))
 
+/-- Extend `ProductDefinitions.objects` with the constant and defining equation of `go`. -/
 def objects : List VObject := DefinitionAdmission.output ProductDefinitions.objects go
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment ProductDefinitions.objects) (.def go)

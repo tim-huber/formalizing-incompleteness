@@ -6,6 +6,8 @@ open Lean4Lean
 
 namespace VibeMath.Research.ExprCoding
 
+/-- Fold expression syntax with an auxiliary state; `enter` updates that state only when descending
+into a binder's body. -/
 def fold {α σ : Type*} (enter : α → α)
     (bv : α → Nat → σ) (so : α → VLevel → σ)
     (co : α → Lean.Name × List VLevel → σ)
@@ -17,6 +19,8 @@ def fold {α σ : Type*} (enter : α → α)
   | .lam a b => la x (fold enter bv so co ap la fa x a, fold enter bv so co ap la fa (enter x) b)
   | .forallE a b => fa x (fold enter bv so co ap la fa x a, fold enter bv so co ap la fa (enter x) b)
 
+/-- List recursive fold calls with their auxiliary states, applying `enter` to binder bodies but not
+domains. -/
 def binderCalls {α : Type*} (enter : α → α) (x : α × VExpr) : List (α × VExpr) :=
   match x.2 with
   | .bvar _ | .sort _ | .const _ _ => []

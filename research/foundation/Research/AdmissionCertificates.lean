@@ -19,20 +19,28 @@ instance (ci : VConstVal) : Decidable (DeclarationPolicy.AllowedAxiom ci) :=
   inferInstanceAs (Decidable (ci = DeclarationPolicy.propExtAxiom ∨
     ci = DeclarationPolicy.choiceAxiom ∨ ci = DeclarationPolicy.quotSoundAxiom))
 
+/-- A universe level, followed by numerical trace codes for the declaration's header and body. The
+body code is unused for axioms and quotient admission. -/
 abbrev Certificate := VLevel × Nat × Nat
 
+/-- The closed judgment asserting that the declaration's type inhabits the supplied universe. -/
 def headerJudgment (ci : VConstVal) (level : VLevel) : Judgment :=
   ⟨ci.uvars, [], ci.type, ci.type, .sort level⟩
 
+/-- The closed judgment asserting that the declaration's value has its declared type. -/
 def bodyJudgment (ci : VDefVal) : Judgment :=
   ⟨ci.uvars, [], ci.value, ci.value, ci.type⟩
 
+/-- Check the header trace against the finite environment and the certificate's claimed universe. -/
 def header (objects : List VObject) (ci : VConstVal) (c : Certificate) : Bool :=
   TraceCertificates.checkCode objects (headerJudgment ci c.1) c.2.1
 
+/-- Check the body trace against the declared value and type in the finite environment. -/
 def body (objects : List VObject) (ci : VDefVal) (c : Certificate) : Bool :=
   TraceCertificates.checkCode objects (bodyJudgment ci) c.2.2
 
+/-- Verify the supported declaration's policy and typing obligations. General inductive and
+mutual-definition entries are rejected. -/
 def check (objects : List VObject) (d : VDecl) (c : Certificate) : Bool :=
   match d with
   | .axiom ci => decide (DeclarationPolicy.AllowedAxiom ci) && header objects ci c
@@ -40,6 +48,8 @@ def check (objects : List VObject) (d : VDecl) (c : Certificate) : Bool :=
   | .quot => decide (lookupConstant objects ``Eq = some eqConst)
   | .induct _ | .mutualDef _ => false
 
+/-- The semantic obligations checked by `check`: permitted axioms with well-typed headers, typed
+definition bodies, or quotient readiness. Unsupported entries have false prerequisites. -/
 def Prerequisites (env : VEnv) : VDecl → Prop
   | .axiom ci => DeclarationPolicy.AllowedAxiom ci ∧ ci.toVConstant.WF env
   | .def ci | .opaque ci | .example ci =>

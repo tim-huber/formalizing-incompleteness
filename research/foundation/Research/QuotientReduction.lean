@@ -9,24 +9,38 @@ namespace VibeMath.Research.QuotientReduction
 
 open BetaTyping
 
+/-- The core type of proposition-valued binary relations on `α`. -/
 def relationType (α : VExpr) : VExpr := .forallE α (.forallE α.lift (.sort .zero))
+/-- The nondependent function type from `α` to `β`, with the codomain lifted under its binder. -/
 def functionType (α β : VExpr) : VExpr := .forallE α β.lift
+/-- The proposition that related inputs have equal images under `f`, at output universe `v`. -/
 def respects (v : VLevel) (α r β f : VExpr) : VExpr :=
   .forallE α (.forallE α.lift
     (.forallE (.app (.app (r.liftN 2) (.bvar 1)) (.bvar 0))
       (EqualityRules.eqApp v (β.liftN 3)
         (.app (f.liftN 3) (.bvar 2)) (.app (f.liftN 3) (.bvar 1)))))
 
+/-- A binary relation on the domain in the preceding binder. -/
 def relationBinder : VExpr := relationType (.bvar 0)
+/-- A representative-level function from the quotient's domain to the selected codomain. -/
 def functionBinder : VExpr := functionType (.bvar 2) (.bvar 0)
+/-- The relation-respect obligation for the function in the preceding binder. -/
 def respectBinder : VExpr := respects (.param 1) (.bvar 3) (.bvar 2) (.bvar 1) (.bvar 0)
+/-- Newest-first context containing a representative, respect proof, function, codomain, relation,
+and domain. -/
 def context : List VExpr :=
   [.bvar 4, respectBinder, functionBinder, .sort (.param 1), relationBinder, .sort (.param 0)]
 
+/-- Apply the quotient type former to its domain and relation at universe `u`. -/
 def quotient (u : VLevel) (α r : VExpr) : VExpr := .app (.app (.const ``Quot [u]) α) r
+/-- Inject a representative into the quotient at the specified universe. -/
 def mk (u : VLevel) (α r a : VExpr) : VExpr := .app (.app (.app (.const ``Quot.mk [u]) α) r) a
+/-- Apply primitive quotient elimination to the representative function, respect proof, and quotient
+value. -/
 def lift (u v : VLevel) (α r β f c q : VExpr) : VExpr :=
   .app (.app (.app (.app (.app (.app (.const ``Quot.lift [u, v]) α) r) β) f) c) q
+/-- Apply the derived quotient eliminator with the quotient value preceding the function and respect
+proof. -/
 def liftOn (u v : VLevel) (α r β f c q : VExpr) : VExpr :=
   .app (.app (.app (.app (.app (.app (.const ``Quot.liftOn [u, v]) α) β) r) q) f) c
 
@@ -70,6 +84,8 @@ theorem liftOn_open (equation : env.defeqs quotDefEq)
   have hc := apply_lambda_right (a := .bvar 1) hf (by type_tac) (by type_tac)
   exact hc.trans (lift_open eqLookup mkLookup liftLookup equation)
 
+/-- Substitute domain, relation, codomain, function, respect proof, and representative into the
+six-variable reduction context. -/
 def arguments (α r β f c a : VExpr) : VExpr.Subst :=
   (((((VExpr.Subst.id.cons α).cons r).cons β).cons f).cons c).cons a
 

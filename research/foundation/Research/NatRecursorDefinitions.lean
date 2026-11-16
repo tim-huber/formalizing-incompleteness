@@ -14,7 +14,11 @@ namespace VibeMath.Research.NatRecursorDefinitions
 
 open NativeDeclarationData NatAdmission FiniteCertificates
 
+/-- Core declaration data exported from `Nat.recOn`. Its header and body require separate admission
+proofs. -/
 def recOn : VDefVal := nativeDefinition% Nat.recOn
+/-- Core declaration data exported from `Nat.casesOn`. Its header and body require separate
+admission proofs. -/
 def casesOn : VDefVal := nativeDefinition% Nat.casesOn
 
 variable {env : VEnv}
@@ -35,8 +39,10 @@ theorem casesOn_header : casesOn.toVConstant.WF env := ⟨_, by type_tac⟩
 include nat zero succ recursor in
 theorem casesOn_body : env.HasType casesOn.uvars [] casesOn.value casesOn.type := by type_tac
 
+/-- Extend `NatAdmission.objects` with the constant and defining equation of `recOn`. -/
 def recOnObjects : List VObject := DefinitionAdmission.output NatAdmission.objects recOn
 
+/-- Extend `recOnObjects` with the constant and defining equation of `casesOn`. -/
 def objects : List VObject := DefinitionAdmission.output recOnObjects casesOn
 
 theorem recOn_step : SafeAdmission.Step (environment NatAdmission.objects) (.def recOn)

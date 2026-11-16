@@ -9,16 +9,22 @@ namespace VibeMath.Research.FunctionSpace
 
 open BetaTyping
 
+/-- The dependent function type `(a : α) → β a`, with the family lifted beneath the binder. -/
 def function (α β : VExpr) : VExpr := .forallE α (.app β.lift (.bvar 0))
+/-- The proposition that `f a = g a` for every `a : α`, at the codomain universe `v`. -/
 def pointwise (v : VLevel) (α β f g : VExpr) : VExpr :=
   .forallE α (EqualityRules.eqApp v (.app β.lift (.bvar 0))
     (.app f.lift (.bvar 0)) (.app g.lift (.bvar 0)))
+/-- Abstract two dependent functions in the pointwise-equality proposition. -/
 def relation (v : VLevel) (α β : VExpr) : VExpr :=
   .lam (function α β) (.lam (function α β).lift
     (pointwise v (α.liftN 2) (β.liftN 2) (.bvar 1) (.bvar 0)))
 
+/-- A family over the preceding domain, taking values in universe parameter one. -/
 def familyBinder : VExpr := .forallE (.bvar 0) (.sort (.param 1))
+/-- Newest-first context containing the codomain family and its domain in universe parameter zero. -/
 def context : List VExpr := [familyBinder, .sort (.param 0)]
+/-- Extend the domain/family context by two dependent functions. -/
 def pairContext : List VExpr := function (.bvar 2) (.bvar 1) :: function (.bvar 1) (.bvar 0) :: context
 
 variable {env : VEnv} (eqLookup : env.constants ``Eq = some LogicalAdmission.eqConstant)
@@ -50,6 +56,8 @@ theorem relation_open : env.IsDefEq 2 pairContext
   refine VEnv.IsDefEq.beta (B := .sort .zero) ?_ (by type_tac)
   exact forall_prop (u := .param 0) (by decide) (by type_tac) (by type_tac)
 
+/-- Simultaneously substitute the domain and family for the two-variable function-space context,
+with the family at index zero. -/
 def arguments (α β : VExpr) : VExpr.Subst := (VExpr.Subst.id.cons α).cons β
 
 private theorem arguments_typed {U : Nat} {Γ : List VExpr} {u v : VLevel} {α β : VExpr}

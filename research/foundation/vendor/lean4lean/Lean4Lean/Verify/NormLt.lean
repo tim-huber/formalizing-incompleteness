@@ -1,3 +1,8 @@
+/-
+Modified for Formalizing Incompleteness: Lean 4.35 compatibility and verified
+universe-normalization support. See UPSTREAM.json and the recorded integration patch.
+Original upstream licensing and attribution are retained.
+-/
 import Lean.Level
 import Lean4Lean.Verify.Name
 import Lean4Lean.Std.Ord

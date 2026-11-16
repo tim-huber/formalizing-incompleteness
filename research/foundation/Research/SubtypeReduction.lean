@@ -9,20 +9,31 @@ namespace VibeMath.Research.SubtypeReduction
 
 open ClassicalAdmission SubtypeDefinitions BetaTyping
 
+/-- Newest-first context containing predicate evidence, its witness, the predicate, and the
+underlying type. -/
 def context : List VExpr := [.app (.bvar 1) (.bvar 0), .bvar 1,
   .forallE (.bvar 0) (.sort .zero), .sort (.param 0)]
+/-- Build the explicit subtype value from the witness and predicate evidence in the reduction
+context. -/
 def constructor : VExpr := .app (.app (.app (.app (.const ``Subtype.mk [.param 0])
   (.bvar 3)) (.bvar 2)) (.bvar 1)) (.bvar 0)
+/-- The constant underlying-type motive used when reducing subtype-value projection. -/
 def motive : VExpr := .lam (subtype (.bvar 3) (.bvar 2)) (.bvar 4)
+/-- The projection branch selecting the constructor's witness. -/
 def branch : VExpr := .lam (.bvar 3) (.lam (.app (.bvar 3) (.bvar 0)) (.bvar 1))
+/-- The primitive recursor branch obtained by applying the projection branch to the new witness and
+proof. -/
 def minor : VExpr := .lam (.bvar 3) (.lam (.app (.bvar 3) (.bvar 0))
   (.app (.app (branch.liftN 2) (.bvar 1)) (.bvar 0)))
+/-- The primitive subtype recursor applied to the explicit constructor and projection branch. -/
 def recursor : VExpr := .app (.app (.app (.app (.app (.const ``Subtype.rec [.param 0, .param 0])
   (.bvar 3)) (.bvar 2)) motive) minor) constructor
 
+/-- The corresponding `Subtype.casesOn` call before unfolding to the primitive recursor. -/
 def casesCall : VExpr := .app (.app (.app (.app (.app (.const ``Subtype.casesOn [.param 0, .param 0])
   (.bvar 3)) (.bvar 2)) motive) constructor) branch
 
+/-- The admitted `Subtype.val` constant applied to the explicit subtype constructor. -/
 def valCall : VExpr := .app (.app (.app (.const ``Subtype.val [.param 0]) (.bvar 3)) (.bvar 2)) constructor
 
 variable {env : VEnv}

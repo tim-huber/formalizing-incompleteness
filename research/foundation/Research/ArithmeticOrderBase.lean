@@ -23,22 +23,37 @@ theorem zero_le (n : Nat) : Eq Nat.zero n ∨ Nat.lt Nat.zero n :=
     (Or.inl (@Eq.refl Nat Nat.zero))
     (fun n _ => Or.inr (zero_lt_succ n)) n
 
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticOrderBase.zero_lt_succ`. Its
+header and body require separate admission proofs. -/
 def positivity : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticOrderBase.zero_lt_succ
+/-- Core declaration data exported from `VibeMath.Research.ArithmeticOrderBase.zero_le`. Its header
+and body require separate admission proofs. -/
 def zeroLeProof : VDefVal := nativeTheorem% VibeMath.Research.ArithmeticOrderBase.zero_le
 
+/-- Remove the outer natural-number lambda from the exported positivity proof; malformed shapes fall
+back to `Prop` and cannot pass the later shape check. -/
 def positivityBody : VExpr := match positivity.value with | .lam _ b => b | _ => .sort .zero
 
 theorem zeroLe_type : zeroLeProof.type =
     LeanSyntax.formula FFL.FirstOrder.Arithmetic.PeanoMinus.Axiom.zeroLe := rfl
 
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zero : VExpr := .const ``Nat.zero []
+/-- The object-language numeral one, represented as the successor of zero. -/
 def one : VExpr := successor zero
+/-- The induction predicate `fun n => 1 ≤ Nat.succ n` in core syntax. -/
 def positivityMotive : VExpr := .lam number (le one (successor (.bvar 0)))
+/-- The successor case for positivity, obtained by applying `Nat.le.step` to the induction
+hypothesis. -/
 def positivityStep : VExpr := .lam number (.lam (le one (successor (.bvar 0)))
   (.app (.app (.app (.const ``Nat.le.step []) one) (successor (.bvar 1))) (.bvar 0)))
+/-- The disjunction `0 = n ∨ 0 < n` used for the normalized zero-le axiom. -/
 def condition (n : VExpr) : VExpr := LeanSyntax.binary ``Or
   (EqualityRules.eqApp (.succ .zero) number zero n) (lt zero n)
+/-- Abstract the natural-number argument of `condition` to form an induction motive. -/
 def zeroLeMotive : VExpr := .lam number (condition (.bvar 0))
+/-- The successor case for `condition`, injecting the already admitted positivity proof into the
+right disjunct. -/
 def zeroLeStep : VExpr := .lam number (.lam (condition (.bvar 0))
   (.app (.app (.app (.const ``Or.inr [])
     (EqualityRules.eqApp (.succ .zero) number zero (successor (.bvar 1))))
@@ -124,7 +139,11 @@ theorem zeroLe_body : env.HasType zeroLeProof.uvars [] zeroLeProof.value zeroLeP
   exact convert (VEnv.HasType.app (a := .bvar 0) hs (by beta_type))
     (VEnv.IsDefEq.beta (B := .sort .zero) (by beta_type) (by beta_type))
 
+/-- Extend `ClassicalBase.objects` with the opaque constant `positivity`, without adding a reduction
+equation. -/
 def positivityObjects : List VObject := OpaqueAdmission.output ClassicalBase.objects positivity
+/-- Extend `positivityObjects` with the opaque constant `zeroLeProof`, without adding a reduction
+equation. -/
 def objects : List VObject := OpaqueAdmission.output positivityObjects zeroLeProof
 
 theorem positivity_step : SafeAdmission.Step (FiniteCertificates.environment ClassicalBase.objects)

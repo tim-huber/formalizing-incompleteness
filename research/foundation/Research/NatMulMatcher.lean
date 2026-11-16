@@ -10,6 +10,8 @@ namespace VibeMath.Research.NatMulMatcher
 open NativeDeclarationData
 
 set_option linter.auxLemma false in
+/-- Core declaration data exported from `Nat.mul.match_1`. Its header and body require separate
+admission proofs. -/
 def matcher : VDefVal := nativeDefinition% Nat.mul.match_1
 
 theorem same_type : matcher.type = NatAddMatcher.matcher.type := rfl
@@ -28,6 +30,7 @@ include nat zero succ cases in
 theorem body : env.HasType matcher.uvars [] matcher.value matcher.type :=
   NatAddMatcher.body nat zero succ cases
 
+/-- Extend `NatAddDefinition.objects` with the constant and defining equation of `matcher`. -/
 def objects : List VObject := DefinitionAdmission.output NatAddDefinition.objects matcher
 
 theorem step : SafeAdmission.Step (FiniteCertificates.environment NatAddDefinition.objects) (.def matcher)

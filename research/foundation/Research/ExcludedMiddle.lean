@@ -24,12 +24,19 @@ theorem source_em (p : Prop) : p ∨ (p → False) :=
     (DiaconescuPrelude.split p a b (Classical.choose_spec exU) (Classical.choose_spec exV))
     (fun hp => ChoiceCongruence.choose_congr (DiaconescuPredicates.predicates_equal p hp) exU exV)
 
+/-- Core declaration data exported from `VibeMath.Research.ExcludedMiddle.source_em`. Its header and
+body require separate admission proofs. -/
 def source : VDefVal := nativeTheorem% VibeMath.Research.ExcludedMiddle.source_em
+/-- Core declaration data exported from `Not`. Its header and body require separate admission
+proofs. -/
 def negation : VDefVal := nativeDefinition% Not
 
+/-- Export the constructed proof under the native `Classical.em` name and exact signature. -/
 def declaration : VDefVal :=
   { source with name := ``Classical.em, type := (nativeConstant% Classical.em).type }
 
+/-- Extract the proof body beneath the source theorem's proposition binder; later shape checks rule
+out the fallback. -/
 def body : VExpr := match source.value with | .lam _ b => b | _ => .sort .zero
 
 theorem native_header : declaration.toVConstant = (nativeConstant% Classical.em) := rfl
@@ -38,22 +45,36 @@ theorem negation_equation : negation.toDefEq = PropositionalRules.negationEquati
 
 open DiaconescuPredicates (one prop eqProp disj)
 
+/-- The marked Diaconescu predicate for the ambient proposition variable. -/
 def predicate (marker : VExpr) : VExpr := DiaconescuPredicates.predicate marker (.bvar 0)
+/-- Existential quantification over propositions for the supplied predicate. -/
 def existential (p : VExpr) : VExpr := .app (.app (.const ``Exists [one]) prop) p
+/-- Eta-expand a predicate on propositions, lifting its free variables under the lambda. -/
 def eta (p : VExpr) : VExpr := .lam prop (.app p.lift (.bvar 0))
+/-- Witness the marked predicate at its own marker using reflexivity and the left disjunct. -/
 def witness (marker : VExpr) : VExpr :=
   .app (.app (.app (.app (.const ``Exists.intro [one]) prop) (predicate marker)) marker)
     (.app (.app (.app (.const ``Or.inl []) (eqProp marker marker)) (.bvar 0))
       (.app (.app (.const ``Eq.refl [one]) prop) marker))
+/-- The marked predicate `fun x => x = True ∨ p`. -/
 def leftPredicate : VExpr := predicate (.const ``True [])
+/-- The marked predicate `fun x => x = False ∨ p`. -/
 def rightPredicate : VExpr := predicate (.const ``False [])
+/-- Existence evidence for the predicate marked by `True`. -/
 def leftWitness : VExpr := witness (.const ``True [])
+/-- Existence evidence for the predicate marked by `False`. -/
 def rightWitness : VExpr := witness (.const ``False [])
+/-- Apply classical choice to a predicate on propositions and its existence evidence. -/
 def choose (p h : VExpr) : VExpr := .app (.app (.app (.const ``Classical.choose [one]) prop) p) h
+/-- The proposition selected from the predicate marked by `True`. -/
 def first : VExpr := choose leftPredicate leftWitness
+/-- The proposition selected from the predicate marked by `False`. -/
 def second : VExpr := choose rightPredicate rightWitness
+/-- Apply `Classical.choose_spec` to recover the predicate satisfied by the selected proposition. -/
 def specification (p h : VExpr) : VExpr :=
   .app (.app (.app (.const ``Classical.choose_spec [one]) prop) p) h
+/-- Under the assumption `p`, use predicate equality and choice congruence to equate the two
+selected propositions. -/
 def equalityProof : VExpr := .lam (.bvar 0)
   (.app (.app (.app (.app (.app (.app (.const ChoiceCongruence.declaration.name [one]) prop)
     leftPredicate.lift) rightPredicate.lift)
@@ -224,7 +245,10 @@ theorem value_typed (ordered : env.Ordered) (equation : env.defeqs negation.toDe
     existsIntroLookup chooseLookup specLookup congrLookup predicatesLookup splitLookup concludeLookup ordered)
     (VEnv.IsDefEq.appDF hor (negation_unfold falseLookup equation)).symm
 
+/-- Extend `DiaconescuPredicates.objects` with the constant and defining equation of `negation`. -/
 def negationObjects : List VObject := DefinitionAdmission.output DiaconescuPredicates.objects negation
+/-- Extend `negationObjects` with the opaque constant `declaration`, without adding a reduction
+equation. -/
 def objects : List VObject := OpaqueAdmission.output negationObjects declaration
 
 theorem negation_step : SafeAdmission.Step (FiniteCertificates.environment DiaconescuPredicates.objects)

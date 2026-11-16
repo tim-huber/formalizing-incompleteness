@@ -52,6 +52,8 @@ theorem deduction {objects : List VObject} (C : Context objects) (φ : Arithmeti
     (hh.monotone.constants C.existsIntro) (hh.monotone.constants C.existsElim)
     T (fun ψ hψ => hp ψ (Multiset.mem_toFinset.mpr hψ)) φ hT⟩
 
+/-- Build the arithmetic bridge from the initial context's proved negation and deduction-closure
+properties. -/
 def bridge {objects : List VObject} (C : Context objects) :
     ArithmeticBridge (system (environment objects)) where
   translate := LeanSyntax.formula

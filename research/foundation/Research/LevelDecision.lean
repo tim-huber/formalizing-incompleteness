@@ -17,8 +17,10 @@ open Lean4Lean
 
 namespace VibeMath.Research.LevelDecision
 
+/-- Represent a universe parameter index by an anonymous-rooted numerical Lean name. -/
 def parameterName (i : Nat) : Lean.Name := .num .anonymous i
 
+/-- The ordered names of all universe parameters below the given bound. -/
 def parameterNames (n : Nat) : List Lean.Name := (List.range n).map parameterName
 
 theorem parameterName_injective : Function.Injective parameterName := by
@@ -34,6 +36,8 @@ theorem parameter_index {i n : Nat} (h : i < n) :
   have hi : i < (parameterNames n).length := by simpa [parameterNames] using h
   simpa [parameterNames] using hn.idxOf_getElem i hi
 
+/-- Translate core universe expressions into native levels using the injective numerical parameter
+names. -/
 def native : VLevel → Lean.Level
   | .zero => .zero
   | .succ u => .succ (native u)
@@ -53,6 +57,8 @@ theorem roundtrip {n : Nat} (u : VLevel) (h : u.WF n) :
     have hi : i < (parameterNames n).length := by simpa [parameterNames, VLevel.WF] using h
     simp [hi]
 
+/-- One past the greatest universe-parameter index occurring in an expression, or zero when none
+occurs. -/
 def bound : VLevel → Nat
   | .zero => 0
   | .succ u => bound u
@@ -68,6 +74,7 @@ theorem wf_bound (u : VLevel) {n : Nat} (h : bound u ≤ n) : u.WF n := by
       ihv (Nat.le_trans (Nat.le_max_right _ _) h)⟩
   | param i => exact h
 
+/-- Compare canonical normal forms of the translated universe expressions. -/
 def check (u v : VLevel) : Bool :=
   Lean.Level.Normalize.normalize (native u) == Lean.Level.Normalize.normalize (native v)
 
@@ -77,6 +84,8 @@ theorem check_iff (u v : VLevel) : check u v = true ↔ u ≈ v := by
   have hv : v.WF n := wf_bound v (Nat.le_max_right _ _)
   exact Lean.Level.Normalize.normalize_complete (roundtrip u hu) (roundtrip v hv)
 
+/-- A decision procedure for semantic universe equality, justified by the normalization check's
+proved equivalence. -/
 def decideEquiv (u v : VLevel) : Decidable (u ≈ v) :=
   if h : check u v = true then .isTrue ((check_iff u v).mp h)
   else .isFalse (fun he => h ((check_iff u v).mpr he))

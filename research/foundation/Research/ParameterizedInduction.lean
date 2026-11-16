@@ -17,10 +17,13 @@ namespace VibeMath.Research.ParameterizedInduction
 
 open LeanSyntax LeanTyping LeanTyping.Signature Induction
 
+/-- The induction step type with all motive parameters lifted correctly beneath the index and
+hypothesis binders. -/
 def stepType (motive : VExpr) : VExpr :=
   .forallE natType (.forallE (.app motive.lift (.bvar 0))
     (.app (motive.liftN 2) (.app succExpr (.bvar 1))))
 
+/-- Universally close the induction variable while lifting the motive's remaining free parameters. -/
 def allType (motive : VExpr) : VExpr :=
   .forallE natType (.app motive.lift (.bvar 0))
 
@@ -47,6 +50,8 @@ theorem recursor_induction {env : VEnv}
   have h₃ := VEnv.IsDefEq.appDF h₂' hs
   simpa only [VEnv.HasType, inductionTerm, VExpr.inst_lift] using h₃
 
+/-- Abstract the induction variable of a translated formula while retaining its other arithmetic
+parameters. -/
 def arithmeticMotive {n : Nat} (p : Semisentence ℒₒᵣ (n + 1)) : VExpr :=
   .lam natType (formula p)
 

@@ -29,29 +29,39 @@ namespace VibeMath.Research.DeclarationPolicy
 
 open LeanSyntax
 
+/-- The core signature `∀ a b : Prop, (a ↔ b) → a = b` of propositional extensionality. -/
 def propExtType : VExpr :=
   .forallE (.sort .zero) (.forallE (.sort .zero)
     (.forallE (binary ``Iff (.bvar 1) (.bvar 0))
       (.app (.app (.app (.const ``Eq [.succ .zero]) (.sort .zero)) (.bvar 2)) (.bvar 1))))
 
+/-- The universe-polymorphic choice signature `∀ α : Sort u, Nonempty α → α`. -/
 def choiceType : VExpr :=
   .forallE (.sort (.param 0))
     (.forallE (.app (.const ``Nonempty [.param 0]) (.bvar 0)) (.bvar 1))
 
+/-- The exact name, zero universe parameters, and type allowed for the `propext` axiom. -/
 def propExtAxiom : VConstVal :=
   { name := ``propext, uvars := 0, type := propExtType }
 
+/-- The exact name, one universe parameter, and type allowed for `Classical.choice`. -/
 def choiceAxiom : VConstVal :=
   { name := ``Classical.choice, uvars := 1, type := choiceType }
 
+/-- Core type of native `Quot.sound`; this records its signature, not an admission proof. -/
 def quotSoundType : VExpr := (vconst(type_of% @Quot.sound)).type
 
+/-- The exact name, one universe parameter, and native type allowed for `Quot.sound`. -/
 def quotSoundAxiom : VConstVal :=
   { name := ``Quot.sound, uvars := 1, type := quotSoundType }
 
+/-- The header is exactly one of the three permitted classical axioms; matching only its name is
+insufficient. -/
 def AllowedAxiom (ci : VConstVal) : Prop :=
   ci = propExtAxiom ∨ ci = choiceAxiom ∨ ci = quotSoundAxiom
 
+/-- The declaration-kind policy: restrict axioms and forbid raw mutual definitions. Other kinds
+still require their separate admission obligations. -/
 def Allowed : VDecl → Prop
   | .axiom ci => AllowedAxiom ci
   | .mutualDef _ => False
@@ -70,6 +80,7 @@ theorem no_sorry_axiom {ci : VConstVal} (h : AllowedAxiom ci) : ci.name ≠ ``so
 
 /- A counterexample to using raw well-formedness as a safety policy. -/
 
+/-- A negative example of a purported proof of falsehood whose body references its own name. -/
 def circularProof (name : Lean.Name) : VDefVal :=
   { name := name, uvars := 0, type := falseExpr, value := .const name [] }
 

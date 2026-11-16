@@ -8,6 +8,7 @@ namespace VibeMath.Research.ExtensionalityPrelude
 
 open NativeDeclarationData LogicalAdmission BetaTyping
 
+/-- The native `rfl` definition exported as core declaration data for later admission. -/
 def reflexivity : VDefVal := nativeDefinition% «rfl»
 
 theorem reflexivity_header {env : VEnv}
@@ -18,12 +19,15 @@ theorem reflexivity_body {env : VEnv}
     (reflLookup : env.constants ``Eq.refl = some eqReflConstant) :
     env.HasType reflexivity.uvars [] reflexivity.value reflexivity.type := by type_tac
 
+/-- Extend `ClassicalAxioms.objects` with the constant and defining equation of `reflexivity`. -/
 def reflexivityObjects : List VObject := DefinitionAdmission.output ClassicalAxioms.objects reflexivity
 
 theorem reflexivity_step : SafeAdmission.Step (FiniteCertificates.environment ClassicalAxioms.objects)
     (.def reflexivity) (FiniteCertificates.environment reflexivityObjects) :=
   DefinitionAdmission.step _ _ (reflexivity_header rfl) (reflexivity_body rfl) rfl
 
+/-- Core declaration data exported from `congrArg`. Its header and body require separate admission
+proofs. -/
 def congruence : VDefVal := nativeTheorem% congrArg
 
 theorem congruence_header {env : VEnv}
@@ -80,12 +84,16 @@ theorem congruence_body {env : VEnv}
   have hh := VEnv.HasType.app (a := .bvar 0) hb (by type_tac)
   exact convert hh reductionResult
 
+/-- Extend `reflexivityObjects` with the opaque constant `congruence`, without adding a reduction
+equation. -/
 def congruenceObjects : List VObject := OpaqueAdmission.output reflexivityObjects congruence
 
 theorem congruence_step : SafeAdmission.Step (FiniteCertificates.environment reflexivityObjects)
     (.opaque congruence) (FiniteCertificates.environment congruenceObjects) :=
   OpaqueAdmission.step _ _ (congruence_header rfl) (congruence_body rfl rfl rfl rfl) rfl
 
+/-- Core declaration data exported from `Quot.liftOn`. Its header and body require separate
+admission proofs. -/
 def liftOn : VDefVal := nativeDefinition% Quot.liftOn
 
 theorem liftOn_header {env : VEnv}
@@ -99,6 +107,7 @@ theorem liftOn_body {env : VEnv}
     (liftLookup : env.constants ``Quot.lift = some quotLiftConst) :
     env.HasType liftOn.uvars [] liftOn.value liftOn.type := by type_tac
 
+/-- Extend `congruenceObjects` with the constant and defining equation of `liftOn`. -/
 def objects : List VObject := DefinitionAdmission.output congruenceObjects liftOn
 
 theorem liftOn_step : SafeAdmission.Step (FiniteCertificates.environment congruenceObjects)

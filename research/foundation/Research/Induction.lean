@@ -20,7 +20,9 @@ namespace VibeMath.Research.Induction
 
 open LeanSyntax LeanTyping LeanTyping.Signature
 
+/-- The core constant `Nat.zero` with no universe arguments. -/
 def zeroExpr : VExpr := .const ``Nat.zero []
+/-- The core constant `Nat.succ` with no universe arguments. -/
 def succExpr : VExpr := .const ``Nat.succ []
 
 /-- The polymorphic type of Lean's actual Nat.rec, with its universe parameter
@@ -34,13 +36,17 @@ def natRecType : VExpr :=
             (.app (.bvar 3) (.app succExpr (.bvar 1)))))
         (.forallE natType (.app (.bvar 3) (.bvar 0)))))
 
+/-- The step premise for a motive already expressed in the binder contexts used here: a proof at `n`
+gives one at its successor. -/
 def stepType (motive : VExpr) : VExpr :=
   .forallE natType (.forallE (.app motive (.bvar 0))
     (.app motive (.app succExpr (.bvar 1))))
 
+/-- Universally quantify the supplied motive over the newest natural-number variable. -/
 def allType (motive : VExpr) : VExpr :=
   .forallE natType (.app motive (.bvar 0))
 
+/-- Apply the proposition-valued `Nat.rec` to an explicit motive, base proof, and step proof. -/
 def inductionTerm (motive base step : VExpr) : VExpr :=
   .app (.app (.app (.const ``Nat.rec [.zero]) motive) base) step
 
@@ -73,6 +79,7 @@ theorem recursor_induction {env : VEnv}
   simpa [VEnv.HasType, inductionTerm, VExpr.inst, VExpr.instVar, natType, allType,
     closed.instN_eq (Nat.zero_le _)] using h₃
 
+/-- Abstract the free natural-number variable of a translated one-variable arithmetic formula. -/
 def arithmeticMotive (p : Semisentence ℒₒᵣ 1) : VExpr :=
   .lam natType (formula p)
 

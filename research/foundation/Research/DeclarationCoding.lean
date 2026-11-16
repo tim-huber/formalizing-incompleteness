@@ -9,41 +9,52 @@ namespace VibeMath.Research.DeclarationCoding
 
 open RecordCoding
 
+/-- Represent `VConstVal` as `Lean.Name × VConstant`, using the field layout `(ci.name,
+ci.toVConstant)`. The inverse reconstructs the original value. -/
 def constValEquivalence : VConstVal ≃ Lean.Name × VConstant where
   toFun ci := (ci.name, ci.toVConstant)
   invFun p := { p.2 with name := p.1 }
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VConstVal := Primcodable.ofEquiv _ constValEquivalence
+instance instPrimcodableVConstVal : Primcodable VConstVal := Primcodable.ofEquiv _ constValEquivalence
 
+/-- Represent `VDefVal` as `VConstVal × VExpr`, using the field layout `(ci.toVConstVal, ci.value)`.
+The inverse reconstructs the original value. -/
 def defValEquivalence : VDefVal ≃ VConstVal × VExpr where
   toFun ci := (ci.toVConstVal, ci.value)
   invFun p := { p.1 with value := p.2 }
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VDefVal := Primcodable.ofEquiv _ defValEquivalence
+instance instPrimcodableVDefVal : Primcodable VDefVal := Primcodable.ofEquiv _ defValEquivalence
 
+/-- Represent `VInductiveType` as `VConstVal × List VConstVal`, using the field layout
+`(ci.toVConstVal, ci.ctors)`. The inverse reconstructs the original value. -/
 def inductiveTypeEquivalence : VInductiveType ≃ VConstVal × List VConstVal where
   toFun ci := (ci.toVConstVal, ci.ctors)
   invFun p := { p.1 with ctors := p.2 }
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VInductiveType := Primcodable.ofEquiv _ inductiveTypeEquivalence
+instance instPrimcodableVInductiveType : Primcodable VInductiveType := Primcodable.ofEquiv _ inductiveTypeEquivalence
 
+/-- Represent `VInductDecl` as `Nat × Nat × List VInductiveType`, using the field layout `(d.uvars,
+d.nparams, d.types)`. The inverse reconstructs the original value. -/
 def inductDeclEquivalence : VInductDecl ≃ Nat × Nat × List VInductiveType where
   toFun d := (d.uvars, d.nparams, d.types)
   invFun p := ⟨p.1, p.2.1, p.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Primcodable VInductDecl := Primcodable.ofEquiv _ inductDeclEquivalence
+instance instPrimcodableVInductDecl : Primcodable VInductDecl := Primcodable.ofEquiv _ inductDeclEquivalence
 
+/-- A tagged sum in declaration-constructor order: axiom, definition, opaque, example, quotient,
+inductive block, and mutual definitions. Each branch stores the corresponding record data. -/
 abbrev DeclarationData :=
   VConstVal ⊕ VDefVal ⊕ VDefVal ⊕ VDefVal ⊕ Unit ⊕ VInductDecl ⊕ List VDefVal
 
+/-- Expose a declaration's constructor tag and payload in `DeclarationData`. -/
 def toData : VDecl → DeclarationData
   | .axiom ci => .inl ci
   | .def ci => .inr (.inl ci)
@@ -53,6 +64,7 @@ def toData : VDecl → DeclarationData
   | .induct d => .inr (.inr (.inr (.inr (.inr (.inl d)))))
   | .mutualDef ds => .inr (.inr (.inr (.inr (.inr (.inr ds)))))
 
+/-- Reconstruct the declaration from its tagged payload. -/
 def ofData : DeclarationData → VDecl
   | .inl ci => .axiom ci
   | .inr (.inl ci) => .def ci
@@ -62,6 +74,8 @@ def ofData : DeclarationData → VDecl
   | .inr (.inr (.inr (.inr (.inr (.inl d))))) => .induct d
   | .inr (.inr (.inr (.inr (.inr (.inr ds))))) => .mutualDef ds
 
+/-- The lossless tagged-sum representation used to derive the primitive-recursive declaration
+encoding. -/
 def declarationEquivalence : VDecl ≃ DeclarationData where
   toFun := toData
   invFun := ofData
@@ -69,7 +83,7 @@ def declarationEquivalence : VDecl ≃ DeclarationData where
   right_inv d := by
     rcases d with x | x | x | x | x | x | x <;> cases x <;> rfl
 
-instance : Primcodable VDecl := Primcodable.ofEquiv _ declarationEquivalence
+instance instPrimcodableVDecl : Primcodable VDecl := Primcodable.ofEquiv _ declarationEquivalence
 
 theorem const_data_primrec : Primrec constValEquivalence := Primrec.of_equiv
 theorem def_data_primrec : Primrec defValEquivalence := Primrec.of_equiv

@@ -69,7 +69,8 @@ theorem forall_prop_eq {env : VEnv} {U : Nat} {Γ : List VExpr} {A A' B B' : VEx
     .sortDF ⟨hu, trivial⟩ trivial VLevel.imax_zero
   exact .defeqDF levels (.forallEDF hA hB)
 
-syntax "core_level" : tactic
+/-- Reduce core universe equivalence to pointwise natural-number arithmetic. -/
+syntax (name := coreLevel) "core_level" : tactic
 
 macro_rules
   | `(tactic| core_level) => `(tactic|

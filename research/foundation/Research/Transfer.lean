@@ -24,13 +24,19 @@ namespace VibeMath.Research
 /-- The host can describe provability in any object system. No correctness,
 effective-enumeration, or logical-closure properties are silently assumed. -/
 structure ProofSystem where
+  /-- The syntactic objects on which this system's provability relation is defined. -/
   Sentence : Type
+  /-- Object-system provability; no host-level soundness is assumed. -/
   Proves : Sentence → Prop
+  /-- The distinguished contradiction whose unprovability defines consistency. -/
   falsum : Sentence
+  /-- The object's negation operation, without implicit logical laws. -/
   neg : Sentence → Sentence
 
+/-- Consistency means that the distinguished contradiction has no object-system proof. -/
 def ProofSystem.Consistent (S : ProofSystem) : Prop := ¬ S.Proves S.falsum
 
+/-- There is a sentence for which neither it nor its object-level negation is provable. -/
 def ProofSystem.Incomplete (S : ProofSystem) : Prop :=
   ∃ p, ¬ S.Proves p ∧ ¬ S.Proves (S.neg p)
 
@@ -42,13 +48,18 @@ def arithmeticConsequences (S : ProofSystem)
 /-- Obligations for connecting an actual target to the published theorem.
 `deduction_closed` is a proof translation obligation, not semantic soundness. -/
 structure ArithmeticBridge (S : ProofSystem) where
+  /-- Interpret closed arithmetic sentences in the target's sentence type. -/
   translate : ArithmeticSentence → S.Sentence
+  /-- Arithmetic falsehood is sent to the target's distinguished contradiction. -/
   false_preserved : translate ⊥ = S.falsum
+  /-- A target proof of a negated translation yields the translation of arithmetic negation. -/
   negation_compatible : ∀ φ,
     S.Proves (S.neg (translate φ)) → S.Proves (translate (∼φ))
+  /-- First-order consequences of translated target theorems remain target-provable. -/
   deduction_closed : ∀ φ,
     arithmeticConsequences S translate ⊢ φ → S.Proves (translate φ)
 
+/-- The arithmetic theory axiomatized by all target-provable translations. -/
 def ArithmeticBridge.theory {S : ProofSystem} (B : ArithmeticBridge S) : ArithmeticTheory :=
   arithmeticConsequences S B.translate
 
@@ -58,8 +69,11 @@ ALL target proofs of translated sentences, in both directions. Merely having
 a Lean function or a `Decidable` instance is not a proof of computability. -/
 structure ArithmeticCertificates (S : ProofSystem)
     (translate : ArithmeticSentence → S.Sentence) where
+  /-- Verification relation on an arithmetic sentence and a natural-number proof certificate. -/
   accepts : ArithmeticSentence × Nat → Prop
+  /-- Verification is computable in Foundation's formal model of computation. -/
   computable : ComputablePred accepts
+  /-- Certificates characterize all target proofs of translations, in both directions. -/
   correct : ∀ φ, (∃ certificate, accepts (φ, certificate)) ↔ S.Proves (translate φ)
 
 theorem ArithmeticCertificates.theory_re {S : ProofSystem}

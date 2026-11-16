@@ -12,6 +12,8 @@ namespace VibeMath.Research.TraceCertificates
 
 open CoreSteps CoreCertificates
 
+/-- Represent `Step` as `Nat × List VExpr × Rule`, using the field layout `(s.universes, s.context,
+s.rule)`. The inverse reconstructs the original value. -/
 def stepEquivalence : Step ≃ Nat × List VExpr × Rule where
   toFun s := (s.universes, s.context, s.rule)
   invFun p := ⟨p.1, p.2.1, p.2.2⟩
@@ -40,6 +42,8 @@ theorem conditions_primrec : PrimrecRel (fun (objects : List VObject) (s : Step)
         (Primrec.fst.comp (Primrec.snd.comp (step_data_primrec.comp Primrec.snd)))))
     (Primrec.snd.comp (Primrec.snd.comp (step_data_primrec.comp Primrec.snd)))
 
+/-- A trace is valid when each step satisfies its side conditions and all its premises occur as
+conclusions strictly later in the list. -/
 def Valid (env : VEnv) : List Step → Prop
   | [] => True
   | s :: ss => s.Conditions env ∧
@@ -66,6 +70,8 @@ theorem append_valid {env : VEnv} {xs ys : List Step}
     rw [List.map_append]
     exact List.mem_append_left _ (hx.2.1 j hj)
 
+/-- List the tree root before the flattened children, so every premise occurs after the step that
+uses it. -/
 def flatten : Tree → List Step
   | .leaf s => [s]
   | .one s t => s :: flatten t

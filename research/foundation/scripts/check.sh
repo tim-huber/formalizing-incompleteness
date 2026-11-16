@@ -8,3 +8,6 @@ lake build --wfail
 lake env lean Research/Audit.lean
 # Discover every source module, including ones not yet imported by Research.lean.
 python3 scripts/audit_all.py
+# All source modules are covered by the checked aggregate import.
+python3 ../../scripts/check_imports.py
+lake lint

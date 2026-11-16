@@ -8,22 +8,40 @@ namespace VibeMath.Research.RuleCoding
 
 open CoreSteps RecordCoding
 
+/-- Bound-variable rule payload: the de Bruijn index followed by its claimed type. -/
 abbrev Data0 := Nat × VExpr
+/-- Sort rule payload: the left and right universe expressions. -/
 abbrev Data1 := VLevel × VLevel
+/-- Constant rule payload: name, header, left universe arguments, and right universe arguments, in
+that order. -/
 abbrev Data2 := Lean.Name × VConstant × (List VLevel) × (List VLevel)
+/-- Symmetry rule payload: left expression, right expression, and common type. -/
 abbrev Data3 := VExpr × VExpr × VExpr
+/-- Transitivity payload: first, intermediate, and final expressions, followed by the common type. -/
 abbrev Data4 := VExpr × VExpr × VExpr × VExpr
+/-- Application payload: left/right functions, left/right arguments, domain, and dependent codomain
+body. -/
 abbrev Data5 := VExpr × VExpr × VExpr × VExpr × VExpr × VExpr
+/-- Lambda payload: left/right domains, left/right bodies, body type, and domain universe. -/
 abbrev Data6 := VExpr × VExpr × VExpr × VExpr × VExpr × VLevel
+/-- Forall payload: left/right domains, left/right codomain bodies, and their domain/body universes. -/
 abbrev Data7 := VExpr × VExpr × VExpr × VExpr × VLevel × VLevel
+/-- Conversion payload: old type, new type, left/right terms, and the universe of the types. -/
 abbrev Data8 := VExpr × VExpr × VExpr × VExpr × VLevel
+/-- Beta-rule payload: domain, lambda body, body type, and argument. -/
 abbrev Data9 := VExpr × VExpr × VExpr × VExpr
+/-- Eta-rule payload: function, domain, and dependent codomain body. -/
 abbrev Data10 := VExpr × VExpr × VExpr
+/-- Proof-irrelevance payload: proposition followed by the two proof terms. -/
 abbrev Data11 := VExpr × VExpr × VExpr
+/-- Equation-rule payload: the admitted equation followed by its universe instantiation. -/
 abbrev Data12 := VDefEq × (List VLevel)
 
+/-- The thirteen rule payloads in a right-nested tagged sum, ordered exactly as the constructors of
+`CoreSteps.Rule`. -/
 abbrev Data := Data0 ⊕ Data1 ⊕ Data2 ⊕ Data3 ⊕ Data4 ⊕ Data5 ⊕ Data6 ⊕ Data7 ⊕ Data8 ⊕ Data9 ⊕ Data10 ⊕ Data11 ⊕ Data12
 
+/-- Encode an inference rule as its constructor tag and ordered payload fields. -/
 def toData : Rule → Data
   | .bvar i ty => Sum.inl ((i, ty))
   | .sort u v => Sum.inr (Sum.inl ((u, v)))
@@ -39,6 +57,7 @@ def toData : Rule → Data
   | .proofIrrelevance prop left right => Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl ((prop, left, right)))))))))))))
   | .equation df us => Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ((df, us)))))))))))))
 
+/-- Reconstruct an inference rule from its tagged payload. -/
 def ofData : Data → Rule
   | Sum.inl ((i, ty)) => .bvar i ty
   | Sum.inr (Sum.inl ((u, v))) => .sort u v
@@ -54,6 +73,7 @@ def ofData : Data → Rule
   | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl ((prop, left, right))))))))))))) => .proofIrrelevance prop left right
   | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ((df, us))))))))))))) => .equation df us
 
+/-- The lossless sum-of-products representation used for primitive-recursive rule encodings. -/
 def equivalence : Rule ≃ Data where
   toFun := toData
   invFun := ofData

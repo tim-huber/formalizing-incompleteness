@@ -15,6 +15,8 @@ namespace VibeMath.Research.ArithmeticCertificateInstance
 
 open CoreSteps
 
+/-- The closed core typing judgment that `proof` proves the translation of the arithmetic sentence
+`φ`. -/
 def proofJudgment (φ : ArithmeticSentence) (proof : VExpr) : Judgment :=
   ⟨0, [], proof, proof, LeanSyntax.formula φ⟩
 
@@ -23,6 +25,8 @@ theorem proofJudgment_primrec : Primrec₂ proofJudgment :=
     ((Primrec.const 0).pair ((Primrec.const []).pair
       (Primrec.snd.pair (Primrec.snd.pair (TranslationComputability.formula_primrec.comp Primrec.fst)))))
 
+/-- Unpair the code into an encoded proof expression and an encoded trace, then verify that trace
+against the translated sentence. -/
 def check (objects : List VObject) (φ : ArithmeticSentence) (code : Nat) : Bool :=
   match Encodable.decode₂ VExpr code.unpair.1 with
   | none => false
@@ -61,6 +65,8 @@ theorem correct (objects : List VObject) (φ : ArithmeticSentence) :
     refine ⟨Nat.pair (Encodable.encode proof) code, ?_⟩
     simpa only [check, Nat.unpair_pair, Encodable.decode₂_encode] using hc
 
+/-- Instantiate the generic certificate interface with the proved computable checker and its
+soundness/completeness equivalence. -/
 def certificates (objects : List VObject) :
     ArithmeticCertificates (LeanTarget.system (FiniteCertificates.environment objects)) LeanSyntax.formula where
   accepts p := check objects p.1 p.2 = true

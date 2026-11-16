@@ -12,9 +12,13 @@ namespace VibeMath.Research.NatOrderProofs
 
 open NatLtDefinition BetaTyping
 
+/-- The core constant `Nat` with no universe arguments. -/
 def number : VExpr := .const ``Nat []
+/-- Apply the core natural-number successor constant to an expression. -/
 def successor (n : VExpr) : VExpr := .app (.const ``Nat.succ []) n
+/-- Construct the core natural-number non-strict-order proposition. -/
 def le (n m : VExpr) : VExpr := LeanSyntax.binary ``Nat.le n m
+/-- Construct the core natural-number strict-order proposition. -/
 def lt (n m : VExpr) : VExpr := LeanSyntax.binary ``Nat.lt n m
 
 variable {env : VEnv}

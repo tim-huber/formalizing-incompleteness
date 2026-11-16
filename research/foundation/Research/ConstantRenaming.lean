@@ -13,6 +13,8 @@ namespace VibeMath.Research.ConstantRenaming
 
 variable (ρ : Lean.Name → Lean.Name)
 
+/-- Rename constant references recursively while preserving bound-variable indices and universe
+expressions. -/
 def expr : VExpr → VExpr
   | .bvar i => .bvar i
   | .sort u => .sort u
@@ -21,8 +23,10 @@ def expr : VExpr → VExpr
   | .lam A b => .lam (expr A) (expr b)
   | .forallE A b => .forallE (expr A) (expr b)
 
+/-- Rename constant references in a header's type, preserving its universe-parameter count. -/
 def constant (ci : VConstant) : VConstant := ⟨ci.uvars, expr ρ ci.type⟩
 
+/-- Rename all three expressions of a reduction equation with the same constant-name map. -/
 def equation (df : VDefEq) : VDefEq :=
   ⟨df.uvars, expr ρ df.lhs, expr ρ df.rhs, expr ρ df.type⟩
 

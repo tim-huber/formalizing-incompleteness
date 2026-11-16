@@ -14,6 +14,7 @@ namespace VibeMath.Research.ListLogic
 
 open LeanSyntax LeanTyping PropositionalRules ContextualLogic PropositionalNegation
 
+/-- Right-associated disjunction of a list of core propositions, with falsehood as the empty case. -/
 def disjunction : List VExpr → VExpr
   | [] => falseExpr
   | p :: rest => binary ``Or p (disjunction rest)

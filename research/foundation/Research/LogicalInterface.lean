@@ -9,6 +9,8 @@ open Lean4Lean
 
 namespace VibeMath.Research
 
+/-- The ordered environment, arithmetic syntax signature, propositional rules, and existential
+headers required by deduction translation. -/
 structure LogicalInterface (env : VEnv) : Prop where
   ordered : env.Ordered
   signature : LeanTyping.Signature env

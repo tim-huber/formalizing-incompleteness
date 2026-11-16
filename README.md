@@ -143,8 +143,20 @@ bash scripts/check.sh
 The checks build with warnings treated as failures, audit every research module
 for unexpected host axioms, check the fixed-core dependency boundary, and verify
 that the refactored environment and endpoint match the original specification.
+They also check aggregate imports and run Batteries' library linters. Public
+definitions are documented; the only linter exceptions concern compiler-generated
+instance names, with the reasons recorded in the [check notes](research/foundation/scripts/README.md).
 The only permitted host axiom dependencies are `propext`, `Classical.choice`, and
 `Quot.sound`. An axiom audit does not discharge explicit theorem hypotheses.
+
+## Quality and contributions
+
+We take guidance from CSLib and cslib-frontier: reusable APIs, readable proofs,
+and careful review of what a theorem actually says. The
+[standards comparison](docs/quality.md) describes the checks we enforce and the
+remaining gaps. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and
+[CODESTYLE.md](CODESTYLE.md) for Lean conventions. GitHub Actions is configured
+to run the checks on pushes and pull requests.
 
 ## Repository map
 
@@ -190,3 +202,9 @@ The proof checks do not require Gitleaks.
 We reuse these results rather than claiming a new proof of Gödel's theorem.
 Exact revisions, local patches, and third-party license information are linked
 in the [research overview](research/foundation/README.md#dependencies-and-provenance).
+
+## License
+
+Original code and documentation are licensed under [Apache-2.0](LICENSE).
+Third-party code retains its original licenses and attribution; see [NOTICE](NOTICE)
+and the [dependency provenance](research/foundation/README.md#dependencies-and-provenance).

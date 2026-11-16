@@ -8,6 +8,8 @@ namespace VibeMath.Research.OpaqueAdmission
 
 open FiniteCertificates
 
+/-- Prepend an opaque declaration's header only; its checked body is not added as a reduction
+equation. -/
 def output (objects : List VObject) (ci : VDefVal) : List VObject :=
   .const ci.name ci.toVConstant :: objects
 
