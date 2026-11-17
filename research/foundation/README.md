@@ -9,8 +9,9 @@ theorem and uses Lean4Lean as a concrete formal target.
 
 The general [transfer theorem](Research/Transfer.lean) is checked, as are the
 [PA application](Research/Published.lean) and the fixed-core application below.
-There is also a [conditional extension-history theorem](Research/ExtensionBridge.lean)
-for the admission rules implemented so far. Applying this infrastructure to a
+The [extension-history framework](Research/ExtensionBridge.lean) now also has a
+[concrete application](Research/ArithmeticAxiomExtensions.lean) to that same base,
+including the supported wrapper inductives. Applying this infrastructure to a
 full specification of standard Lean remains open research.
 
 ## Completed concrete milestone
@@ -38,6 +39,29 @@ environment, not all subsequent declarations or the whole standard Lean theory.
 It is an existence theorem; no readable explicit Rosser sentence has been
 extracted.
 
+## Completed extensible milestone
+
+[`ArithmeticAxiomExtensions.independent_arithmetic`](Research/ArithmeticAxiomExtensions.lean)
+starts from exactly the same arithmetic environment, but permits proofs to add
+any finite history of the supported declarations. The result supplies a
+well-typed arithmetic sentence unprovable and irrefutable across **all** those
+histories. Its only argument is consistency of the entire extension system.
+That assumption is not replaced by consistency of the initial environment.
+
+The new inductive branch accepts precisely a nonrecursive wrapper
+`Wrap (A : Sort u) : Sort (max 1 u)`, with constructor `mk : A → Wrap A`.
+The generator supplies all headers and the dependent recursor equation.
+Recognition and finite updates are proved primitive recursive; the history
+checker remains sound and complete. To combine histories, a shared fresh
+namespace prefix moves related names together, including `Wrap.rec`, while
+fixing the initial interface. Checked replay then constructs a common history.
+
+[`WrapperHistoryChecks`](Research/WrapperHistoryChecks.lean) introduces a wrapper
+over the concrete arithmetic base and then admits a definition storing `Nat.zero`.
+It also checks acceptance of the inductive history entry and rejection of a
+repeated installation. General recursive, indexed, and mutual inductives remain
+outside the implemented admission relation.
+
 ## Follow the construction
 
 | Layer | Main entry point | Purpose |
@@ -49,7 +73,8 @@ extracted.
 | Certificates | [ArithmeticCertificateInstance.lean](Research/ArithmeticCertificateInstance.lean) | Prove computable checking captures all arithmetic proofs in a finite environment. |
 | Arithmetic strength | [PeanoMinusBase.lean](Research/PeanoMinusBase.lean) | Combine the finite arithmetic base with derived equality and induction. |
 | Fixed environment | [ClassicalBase.lean](Research/ClassicalBase.lean), [ConstantBatch.lean](Research/ConstantBatch.lean) | Construct the core and add fresh, well-typed axiom headers. |
-| Final assembly | [ArithmeticAxiomCore.lean](Research/ArithmeticAxiomCore.lean) | Supply every obligation and state the completed conditional result. |
+| Extensible assembly | [ArithmeticAxiomExtensions.lean](Research/ArithmeticAxiomExtensions.lean) | Supply the concrete interface and arithmetic facts for incompleteness over all supported histories. |
+| Fixed assembly | [ArithmeticAxiomCore.lean](Research/ArithmeticAxiomCore.lean) | Supply every obligation and state the completed conditional result. |
 
 [LogicalInterface](Research/LogicalInterface.lean) and
 [ArithmeticInterface](Research/ArithmeticInterface.lean) collect the required
@@ -108,7 +133,8 @@ recognizes exactly that schema and rejects occupied names. Its soundness theorem
 preserves ordering and prior environment observations. Native integration checks
 compare the generated package with a Lean declaration and kernel-check the equation.
 This is a bounded step toward general admission: it does not yet support recursion,
-indices, multiple constructors, or integration with the history/enumeration machinery.
+indices, or multiple constructors. Integration with histories, enumeration, renaming,
+and replay is complete for this exact schema.
 Ordering and well-typed equations alone do not establish consistency.
 
 The [technical reference](docs/reference.md) preserves the full module inventory,

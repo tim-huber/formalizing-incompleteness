@@ -1,4 +1,5 @@
 import Research.AdmissionCertificates
+import Research.WrapperComputability
 
 /-! Primitive-recursive checking and finite updates for safe declarations. -/
 
@@ -63,6 +64,29 @@ theorem addQuotient_primrec : Primrec addQuotient := by
   apply Primrec.option_bind (by primrec)
   exact Primrec.option_some.comp (Primrec.list_cons.comp (Primrec.const (VObject.defeq quotDefEq)) Primrec.snd)
 
+@[local primrec] theorem wrapper_ctor {f : α → WrapperAdmission.Names} (h : Primrec f) :
+    Primrec (fun a => WrapperAdmission.ctorHeader (f a)) :=
+  WrapperAdmission.ctorHeader_primrec.comp h
+@[local primrec] theorem wrapper_rec {f : α → WrapperAdmission.Names} (h : Primrec f) :
+    Primrec (fun a => WrapperAdmission.recHeader (f a)) :=
+  WrapperAdmission.recHeader_primrec.comp h
+
+/-- The generated wrapper's finite update is primitive recursive, including all freshness checks. -/
+theorem addWrapper_primrec : Primrec₂ WrapperAdmission.addFinite := by
+  unfold WrapperAdmission.addFinite
+  apply Primrec.option_bind (by primrec)
+  apply Primrec.option_bind (by primrec)
+  apply Primrec.option_bind (by primrec)
+  exact Primrec.option_some.comp (Primrec.list_cons.comp
+    (object_defeq_primrec.comp (WrapperAdmission.equation_primrec.comp
+      (Primrec.snd.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))))) Primrec.snd)
+
+/-- Declaration recognition followed by generated insertion is primitive recursive. -/
+theorem admitWrapper_primrec : Primrec₂ WrapperAdmission.admit := by
+  unfold WrapperAdmission.admit
+  apply Primrec.option_bind (WrapperAdmission.recognize_primrec.comp Primrec.snd)
+  exact addWrapper_primrec.comp (Primrec.fst.comp Primrec.fst) Primrec.snd
+
 theorem update_primrec : Primrec₂ update := by
   apply DeclarationCoding.apply_primrec update
   all_goals dsimp only [update]
@@ -72,7 +96,7 @@ theorem update_primrec : Primrec₂ update := by
   · primrec
   · primrec
   · exact addQuotient_primrec.comp Primrec.fst
-  · exact Primrec.const none
+  · exact admitWrapper_primrec
   · exact Primrec.const none
 
 theorem headerJudgment_primrec : Primrec₂ headerJudgment := by
@@ -123,7 +147,7 @@ theorem check_primrec : Primrec (fun p : (List VObject × Certificate) × VDecl 
   · exact Primrec.and.comp (by primrec) (by primrec)
   · apply PrimrecPred.decide
     primrec
-  · exact Primrec.const false
+  · exact Primrec.option_isSome.comp (WrapperAdmission.recognize_primrec.comp Primrec.snd)
   · exact Primrec.const false
 
 end Rules

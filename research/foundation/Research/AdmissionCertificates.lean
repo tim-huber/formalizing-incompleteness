@@ -20,7 +20,7 @@ instance (ci : VConstVal) : Decidable (DeclarationPolicy.AllowedAxiom ci) :=
     ci = DeclarationPolicy.choiceAxiom ∨ ci = DeclarationPolicy.quotSoundAxiom))
 
 /-- A universe level, followed by numerical trace codes for the declaration's header and body. The
-body code is unused for axioms and quotient admission. -/
+body code is unused for axioms and quotient admission; wrappers need no trace fields. -/
 abbrev Certificate := VLevel × Nat × Nat
 
 /-- The closed judgment asserting that the declaration's type inhabits the supplied universe. -/
@@ -39,23 +39,26 @@ def header (objects : List VObject) (ci : VConstVal) (c : Certificate) : Bool :=
 def body (objects : List VObject) (ci : VDefVal) (c : Certificate) : Bool :=
   TraceCertificates.checkCode objects (bodyJudgment ci) c.2.2
 
-/-- Verify the supported declaration's policy and typing obligations. General inductive and
-mutual-definition entries are rejected. -/
+/-- Verify the supported declaration's policy and typing obligations. Only the exact wrapper inductive
+schema is accepted; other inductives and mutual definitions are rejected. -/
 def check (objects : List VObject) (d : VDecl) (c : Certificate) : Bool :=
   match d with
   | .axiom ci => decide (DeclarationPolicy.AllowedAxiom ci) && header objects ci c
   | .def ci | .opaque ci | .example ci => header objects ci.toVConstVal c && body objects ci c
   | .quot => decide (lookupConstant objects ``Eq = some eqConst)
-  | .induct _ | .mutualDef _ => false
+  | .induct d => (WrapperAdmission.recognize d).isSome
+  | .mutualDef _ => false
 
 /-- The semantic obligations checked by `check`: permitted axioms with well-typed headers, typed
-definition bodies, or quotient readiness. Unsupported entries have false prerequisites. -/
+definition bodies, quotient readiness, or the exact wrapper shape. Unsupported entries
+have false prerequisites. -/
 def Prerequisites (env : VEnv) : VDecl → Prop
   | .axiom ci => DeclarationPolicy.AllowedAxiom ci ∧ ci.toVConstant.WF env
   | .def ci | .opaque ci | .example ci =>
       ci.toVConstant.WF env ∧ env.HasType ci.uvars [] ci.value ci.type
   | .quot => env.QuotReady
-  | .induct _ | .mutualDef _ => False
+  | .induct d => ∃ n, d = WrapperAdmission.declaration n
+  | .mutualDef _ => False
 
 theorem header_correct (objects : List VObject) (ci : VConstVal) :
     (∃ c, header objects ci c = true) ↔ ci.toVConstant.WF (environment objects) := by
@@ -92,7 +95,14 @@ theorem check_correct (objects : List VObject) (d : VDecl) :
   | «opaque» ci => simpa [check, Prerequisites] using definition_correct objects ci
   | «example» ci => simpa [check, Prerequisites] using definition_correct objects ci
   | quot => simp [check, Prerequisites, VEnv.QuotReady, environment]
-  | induct d => simp [check, Prerequisites]
+  | induct d =>
+    simp only [check, Prerequisites, exists_const]
+    constructor
+    · intro h
+      obtain ⟨n, hn⟩ := Option.isSome_iff_exists.mp h
+      exact ⟨n, WrapperAdmission.recognize_sound hn⟩
+    · rintro ⟨n, rfl⟩
+      simp [WrapperAdmission.recognize_declaration]
   | mutualDef ds => simp [check, Prerequisites]
 
 theorem step_sound {objects objects' : List VObject} {d : VDecl} {c : Certificate}
@@ -114,7 +124,13 @@ theorem step_sound {objects objects' : List VObject} {d : VDecl} {c : Certificat
     exact .checkExample hp.1 hp.2
   | quot =>
     exact .quotient hp (by rw [← addQuotient_correct, show addQuotient objects = some objects' from hu]; rfl)
-  | induct d => exact False.elim hp
+  | induct d =>
+    obtain ⟨n, rfl⟩ := hp
+    apply SafeAdmission.Step.wrapper
+    have hu' : WrapperAdmission.addFinite objects n = some objects' := by
+      simpa [update, WrapperAdmission.admit, WrapperAdmission.recognize_declaration] using hu
+    rw [← WrapperAdmission.addFinite_correct, hu']
+    rfl
   | mutualDef ds => exact False.elim hp
 
 theorem step_complete {objects : List VObject} {d : VDecl} {env' : VEnv}
@@ -128,6 +144,7 @@ theorem step_complete {objects : List VObject} {d : VDecl} {env' : VEnv}
     | admitOpaque ht hv _ => exact ⟨ht, hv⟩
     | checkExample ht hv => exact ⟨ht, hv⟩
     | quotient hq _ => exact hq
+    | wrapper _ => exact ⟨_, rfl⟩
   obtain ⟨c, hc⟩ := (check_correct objects d).mpr hp
   obtain ⟨os, hu, he⟩ := realize_step h
   exact ⟨c, os, hc, hu, he⟩

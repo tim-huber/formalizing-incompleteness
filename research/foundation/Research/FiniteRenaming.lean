@@ -1,4 +1,5 @@
-import Research.FreshNames
+import Research.AdmissionRenaming
+import Research.StructuredFreshNames
 import Research.FiniteCertificates
 
 /-!
@@ -93,25 +94,29 @@ theorem environment_fixed (objects : List VObject)
 isomorphic copy of it. The output history still uses the checked admission rules. -/
 theorem history (objects : List VObject) (hf : AdmissionRenaming.FixesPolicy ρ)
     (hi : ∀ n ∈ support objects, ρ n = n) {ds : List VDecl} {env' : VEnv}
-    (h : SafeAdmission.History (FiniteCertificates.environment objects) ds env') :
+    (h : SafeAdmission.History (FiniteCertificates.environment objects) ds env')
+    (hr : ∀ d ∈ ds, AdmissionRenaming.RespectsRecursors ρ d) :
     SafeAdmission.History (FiniteCertificates.environment objects)
       (ds.map (AdmissionRenaming.declaration ρ)) (ConstantRenaming.environment ρ env') := by
-  have hr := AdmissionRenaming.history ρ hf h
-  rwa [environment_fixed ρ objects hi] at hr
+  have renamed := AdmissionRenaming.history ρ hf h hr
+  rwa [environment_fixed ρ objects hi] at renamed
 
 /-- Enough names remain even after protecting every name in the finite initial
-interface, in addition to the privileged axiom and quotient names. -/
+interface, in addition to the privileged axiom and quotient names. Generated
+string suffixes are preserved when both names are private. -/
 theorem exists_permutation (objects : List VObject) (privateNames avoid : Finset Lean.Name)
     (hp : ∀ n ∈ privateNames, n ∉ AdmissionRenaming.protectedNames)
     (hi : ∀ n ∈ privateNames, n ∉ support objects) :
     ∃ σ : Equiv.Perm Lean.Name, AdmissionRenaming.FixesPolicy σ ∧
-      (∀ n ∈ support objects, σ n = n) ∧ ∀ n ∈ privateNames, σ n ∉ avoid := by
-  let := FreshNames.global_names_infinite
-  obtain ⟨σ, hf, ha⟩ := FreshNames.exists_permutation privateNames
+      (∀ n ∈ support objects, σ n = n) ∧
+      (∀ n ∈ privateNames, σ n ∉ avoid) ∧
+      (∀ n s, n ∈ privateNames → .str n s ∈ privateNames →
+        σ (.str n s) = .str (σ n) s) := by
+  obtain ⟨σ, hf, ha, hs⟩ := StructuredFreshNames.exists_permutation privateNames
     (AdmissionRenaming.protectedNames ++ support objects).toFinset avoid (by
       intro n hn
       simp only [List.mem_toFinset, List.mem_append, not_or]
       exact ⟨hp n hn, hi n hn⟩)
-  exact ⟨σ, (fun n hn => hf n (by simp [hn])), (fun n hn => hf n (by simp [hn])), ha⟩
+  exact ⟨σ, (fun n hn => hf n (by simp [hn])), (fun n hn => hf n (by simp [hn])), ha, hs⟩
 
 end VibeMath.Research.FiniteRenaming

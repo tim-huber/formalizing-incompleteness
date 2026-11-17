@@ -3,7 +3,8 @@
 [Research overview](../README.md) · [Repository overview](../../../README.md)
 
 This document records the constructions, module inventory, and remaining work
-for the broader standard-Lean target. The fixed-core deliverable is complete;
+for the broader standard-Lean target. The fixed-core and restricted extension
+deliverables are complete;
 parameterized theorems below also support that larger, unfinished project.
 
 This project builds a checked skeleton for the statement: **if a precisely
@@ -21,7 +22,7 @@ lookups. It also proves that each core proof
 depends on finitely many environment observations. For finite environments,
 it now proves primitive-recursive numerical proof checking and recursively
 enumerable derivability. This now extends to all finite histories of the
-completed safe non-inductive declaration rules, with exact primitive-recursive
+completed safe declaration rules, including the exact wrapper schema, with primitive-recursive
 certificates for arithmetic consequences. Global-name renaming and replay now
 combine finitely many such proofs in a common extension of a prepared finite
 interface. This proves deduction closure and a conditional Gödel–Rosser theorem
@@ -50,6 +51,30 @@ proposition has type `Prop`, with no closed proof term of either that propositio
 or its negation in `T`. Provability is exactly `Lean4Lean.VEnv.HasType`, not a
 replacement predicate with assumed incompleteness. This is an existence theorem;
 we have not extracted a readable explicit Rosser sentence.
+
+### Completed extension-history milestone
+
+[ArithmeticAxiomExtensions.lean](../Research/ArithmeticAxiomExtensions.lean)
+uses the identical starting environment and proves conditional incompleteness
+across every finite `SafeAdmission.History`. Its only theorem argument is
+`ArithmeticAxiomExtensions.Consistent`: no such history yields a closed proof of
+false. This is a consistency assumption about the entire extension system,
+not a consequence here of `ArithmeticAxiomCore.Consistent`.
+
+The supported inductive branch is exactly the universe-polymorphic, nonrecursive
+one-field wrapper schema. `WrapperComputability` proves effective generation and
+recognition. `AdmissionCertificates` and `AdmissionHistory` retain both directions
+of correctness after adding that branch. `StructuredFreshNames` preserves derived
+string suffixes on private names by applying a common namespace prefix and using
+Mathlib's finite-injection extension theorem. `WrapperRenaming` transports the
+entire generated package, and `DeclarationReplay` replays its insertions over a
+larger environment. These constructions feed the existing amalgamation,
+deduction-closure, and Gödel–Rosser transfer proofs.
+
+[WrapperHistoryChecks.lean](../Research/WrapperHistoryChecks.lean) supplies a
+nonempty history over the actual arithmetic base: a wrapper followed by a
+body-checked definition using its constructor. No native-admission or typing
+oracle has been added. General inductives and consistency remain unproved.
 
 ### Exact scope of the fixed system
 
@@ -104,6 +129,8 @@ in this fixed environment, not all later declaration histories. Consistency is
 assumed, not proved; environment ordering only checks formation conditions.
 Full Lean could decide the sentence independent of this system, so this result
 does not by itself establish full Lean's incompleteness.
+
+The extension theorem above separately covers later supported histories.
 
 The remaining sections document the reusable infrastructure and the larger,
 unfinished goal of connecting it to the full standard Lean theory. Deriving all
@@ -173,7 +200,7 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [EqualityCongruence.lean](../Research/EqualityCongruence.lean), [EqualityAxioms.lean](../Research/EqualityAxioms.lean) | Derive all of Foundation’s arithmetic equality axioms, including function and relation congruence, from `Eq.refl` and `Eq.ndrec`. |
 | [PeanoMinusBase.lean](../Research/PeanoMinusBase.lean) | Reduce the remaining arithmetic proof obligation to seventeen explicit sentences; equality and induction are derived separately. |
 | [NativeArithmeticChecks.lean](../Research/NativeArithmeticChecks.lean) | Kernel-check native proofs of all seventeen translated sentences. These are integration checks; formal object-environment proofs are a separate obligation, with zeroLtOne now supplied by NatOrderProofs. |
-| [SafeAdmission.lean](../Research/SafeAdmission.lean), [QuotientAdmission.lean](../Research/QuotientAdmission.lean) | Specify the completed safe non-inductive admission rules and prove preservation of environment ordering, monotonicity, and the exact axiom policy. |
+| [SafeAdmission.lean](../Research/SafeAdmission.lean), [QuotientAdmission.lean](../Research/QuotientAdmission.lean) | Specify the completed safe admission rules, including the restricted wrapper branch and prove preservation of environment ordering, monotonicity, and the exact axiom policy. |
 | [DeclarationCoding.lean](../Research/DeclarationCoding.lean), [FiniteAdmission.lean](../Research/FiniteAdmission.lean), [AdmissionCertificates.lean](../Research/AdmissionCertificates.lean), [AdmissionComputability.lean](../Research/AdmissionComputability.lean) | Encode declarations, implement exact finite environment updates, and prove the admission certificate checker sound, complete, and primitive recursive. |
 | [AdmissionHistory.lean](../Research/AdmissionHistory.lean), [ExtensionEnumeration.lean](../Research/ExtensionEnumeration.lean), [ExtensionArithmetic.lean](../Research/ExtensionArithmetic.lean) | Thread preceding environments through certified histories and prove core derivability and arithmetic consequences recursively enumerable across all supported finite extensions. |
 | [AdmissionChecks.lean](../Research/AdmissionChecks.lean) | Supply explicit proof-tree certificates admitting a closed identity definition; reject forged axiom types, raw mutual recursion, and duplicate names. Seven execution checks include the exact quotient axiom and rejection of altered quotient types/universe counts. |
@@ -182,7 +209,11 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [DeclarationReplay.lean](../Research/DeclarationReplay.lean), [HistoryAmalgamation.lean](../Research/HistoryAmalgamation.lean) | Replay body-checked declarations over larger environments and combine two histories after private renaming. The initial finite interface must contain the protected names and all names used by its stored objects. |
 | [JointProofs.lean](../Research/JointProofs.lean), [ArithmeticSupport.lean](../Research/ArithmeticSupport.lean) | Place any finite family of supported proofs in one common extension; prove all arithmetic translations use only the twelve initial signature names. |
 | [ExtensionBridge.lean](../Research/ExtensionBridge.lean) | Derive negation compatibility and deduction closure across all supported histories. Applies Gödel–Rosser to this extension system, reducing the remaining arithmetic premise to the existing seventeen-sentence base and standard lookups. |
-| [WrapperAdmission.lean](../Research/WrapperAdmission.lean), [WrapperAdmissionChecker.lean](../Research/WrapperAdmissionChecker.lean), [WrapperAdmissionChecks.lean](../Research/WrapperAdmissionChecks.lean) | Generate the one-parameter, one-field, nonrecursive wrapper schema for arbitrary names. Prove exact recognition, finite/abstract update agreement, success for distinct fresh names, ordering preservation, and monotonicity. Compare all headers and metadata with native Lean and kernel-check the generated equation. Separate from SafeAdmission.Step and its enumeration. |
+| [FiniteUpdates.lean](../Research/FiniteUpdates.lean) | Share finite constant insertion and equation updates below the declaration policy. |
+| [WrapperComputability.lean](../Research/WrapperComputability.lean), [WrapperRenaming.lean](../Research/WrapperRenaming.lean) | Prove primitive-recursive wrapper generation/recognition and transport of the generated package under permutations preserving its recursor name. |
+| [FinitePermutation.lean](../Research/FinitePermutation.lean), [StructuredFreshNames.lean](../Research/StructuredFreshNames.lean) | Reuse Mathlib's finite-injection extension theorem to move private names together under a fresh prefix while fixing a finite interface and preserving generated suffixes. |
+| [ArithmeticAxiomExtensions.lean](../Research/ArithmeticAxiomExtensions.lean), [WrapperHistoryChecks.lean](../Research/WrapperHistoryChecks.lean) | Supply every obligation for conditional incompleteness across supported histories over the fixed arithmetic base; check a wrapper followed by a definition using it. |
+| [WrapperAdmission.lean](../Research/WrapperAdmission.lean), [WrapperAdmissionChecker.lean](../Research/WrapperAdmissionChecker.lean), [WrapperAdmissionChecks.lean](../Research/WrapperAdmissionChecks.lean) | Generate the one-parameter, one-field, nonrecursive wrapper schema for arbitrary names. Prove exact recognition, finite/abstract update agreement, success for distinct fresh names, ordering preservation, and monotonicity. Compare all headers and metadata with native Lean and kernel-check the generated equation. Integrated with SafeAdmission.Step, effective enumeration, and the concrete extension endpoint. |
 | [NatAdmission.lean](../Research/NatAdmission.lean), [NatAdmissionChecks.lean](../Research/NatAdmissionChecks.lean) | Construct a concrete ordered core environment containing Nat, zero, successor, Nat.rec, and both computation equations. Check its metadata, signatures, and reduction right-hand sides against native Lean. This package is not yet connected to general inductive admission or SafeAdmission.Step. |
 | [NativeDeclarationData.lean](../Research/NativeDeclarationData.lean), [DefinitionAdmission.lean](../Research/DefinitionAdmission.lean) | Export safe native declarations as literal data and admit them only after separate formal core proofs of their headers and bodies. Definition projections use named native functions where available, with casesOn for the projection itself. Theorem export expands projections directly through primitive recursors to avoid generated-helper cycles. Natural-number notation is lowered when it reduces to a native literal. Every expansion is checked against the native term and rejects incomplete elaboration. Opaque theorem admission checks the body but stores no unfolding equation. |
 | [NatRecursorDefinitions.lean](../Research/NatRecursorDefinitions.lean) | Prove the actual native Nat.recOn and Nat.casesOn definitions admissible over the concrete Nat package. |
@@ -319,7 +350,8 @@ target proof. Untypable expressions cannot serve as the witness.
    prior observations, without caller-supplied header or recursor typing proofs.
    Native checks cover the headers, metadata, and complete computation equation.
    This does not establish consistency or generic native correspondence, and
-   this schema is not yet integrated into the history/enumeration machinery.
+   this schema is now integrated into histories, effective enumeration, renaming,
+   replay, and the concrete extension-system incompleteness theorem.
 2. **Establish the signature.** The twelve arithmetic lookup facts are now
    supplied for a concrete ordered environment. `LogicalEliminators.sentence_typed`
    proves every translated arithmetic sentence has type Prop there, without a
@@ -375,7 +407,7 @@ target proof. Untypable expressions cannot serve as the witness.
    proved computable, and an actual `ArithmeticCertificates` instance is
    constructed for every finite environment. `ExtensionArithmetic.certificates`
    now also supplies exact certificates for arithmetic provability after any
-   finite history of the completed non-inductive rules. Enumeration therefore
+   finite history of the completed rules, including restricted wrapper admission. Enumeration therefore
    no longer requires fixing the final environment. Adding full inductive
    admission to this development remains work; an arbitrary infinite `VEnv`
    is not covered merely by the finite-support theorem.

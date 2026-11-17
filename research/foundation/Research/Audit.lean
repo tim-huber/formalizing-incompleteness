@@ -1,5 +1,5 @@
 import Research.ArithmeticAxiomCoreChecks
-import Research.ClassicalBaseExtensions
+import Research.ArithmeticAxiomExtensions
 import Research.Published
 
 /-!
@@ -25,6 +25,8 @@ run_elab do
     ``ArithmeticAxiomCoreChecks.original_endpoint,
     ``ArithmeticAxiomCore.independent_arithmetic,
     ``ArithmeticAxiomCore.incomplete,
+    ``ArithmeticAxiomExtensions.independent_arithmetic,
+    ``ArithmeticAxiomExtensions.incomplete,
     ``ExtensionBridge.independent_of_finite_base]
   for result in results do
     let axioms ← Lean.collectAxioms result

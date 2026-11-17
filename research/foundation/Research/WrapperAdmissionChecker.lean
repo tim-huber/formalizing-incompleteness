@@ -1,5 +1,5 @@
 import Research.WrapperAdmission
-import Research.FiniteAdmission
+import Research.FiniteUpdates
 
 /-!
 # Executable recognition and admission of wrappers
@@ -7,8 +7,8 @@ import Research.FiniteAdmission
 The recognizer accepts exactly the declaration schema in `WrapperAdmission`.
 The finite update rejects occupied names and generates all three headers and
 one equation. Its interpretation agrees with the proved environment update.
-This checker is deliberately separate from the existing safe-history checker:
-recursive, indexed, mutual, and other inductive shapes remain unsupported here.
+The safe-history checker uses this operation for its restricted inductive branch.
+Recursive, indexed, mutual, and other inductive shapes remain unsupported here.
 -/
 
 open Lean4Lean
@@ -20,10 +20,11 @@ open FiniteCertificates FiniteAdmission
 /-- Recognize the exact one-parameter, one-field wrapper schema. All declaration
 metadata and both supplied types are checked; no supplied recursor is trusted. -/
 def recognize : VInductDecl → Option Names
-  | { uvars := 1, nparams := 1, types := [
-      { name := t, uvars := 1, type := ty, ctors := [
-        { name := c, uvars := 1, type := cty }] }] } =>
-    if ty = typeHeader.type ∧ cty = (ctorHeader ⟨t, c⟩).type then some ⟨t, c⟩ else none
+  | { uvars := u, nparams := p, types := [
+      { name := t, uvars := tu, type := ty, ctors := [
+        { name := c, uvars := cu, type := cty }] }] } =>
+    if u = 1 ∧ p = 1 ∧ tu = 1 ∧ cu = 1 ∧
+        ty = typeHeader.type ∧ cty = (ctorHeader ⟨t, c⟩).type then some ⟨t, c⟩ else none
   | _ => none
 
 /-- Every generated declaration is recognized, including declarations whose names
@@ -39,7 +40,7 @@ theorem recognize_sound {d : VInductDecl} {n : Names} (h : recognize d = some n)
   split at h
   · split at h
     · rename_i ht
-      obtain ⟨rfl, rfl⟩ := ht
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := ht
       cases h
       rfl
     · contradiction

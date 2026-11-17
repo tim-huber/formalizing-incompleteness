@@ -26,7 +26,7 @@ private theorem regular_step {env env' : VEnv} {d : VDecl}
     (hp : ∀ n ∈ AdmissionRenaming.protectedNames, env.contains n)
     (h : SafeAdmission.Step env d env') : Regular d := by
   cases h with
-  | definition | admitOpaque | checkExample => trivial
+  | definition | admitOpaque | checkExample | wrapper => trivial
   | admitAxiom ha _ hc =>
     rcases DeclarationPolicy.allowedAxiom_name ha with hn | hn | hn
     · obtain ⟨ci, hi⟩ := hp ``propext (by decide)
@@ -53,17 +53,28 @@ theorem regular_history {env env' : VEnv} {ds : List VDecl}
       obtain ⟨ci, hc⟩ := hp n hn
       exact ⟨ci, hs.monotone.constants hc⟩
 
-private theorem introduced_rename (ρ : Equiv.Perm Lean.Name) (d : VDecl) :
+private theorem introduced_rename (ρ : Equiv.Perm Lean.Name) (d : VDecl)
+    (hr : AdmissionRenaming.RespectsRecursors ρ d) :
     introduced (AdmissionRenaming.declaration ρ d) = (introduced d).map ρ := by
-  cases d <;> rfl
+  cases d with
+  | induct block =>
+    simp only [AdmissionRenaming.declaration, introduced, List.flatMap_map, List.map_flatMap]
+    apply List.flatMap_congr
+    intro t ht
+    simp [AdmissionRenaming.inductiveType, AdmissionRenaming.constVal,
+      List.map_map, Function.comp_def, hr t ht]
+  | _ => rfl
 
-theorem newNames_rename (ρ : Equiv.Perm Lean.Name) (ds : List VDecl) :
+theorem newNames_rename (ρ : Equiv.Perm Lean.Name) (ds : List VDecl)
+    (hr : ∀ d ∈ ds, AdmissionRenaming.RespectsRecursors ρ d) :
     newNames (ds.map (AdmissionRenaming.declaration ρ)) = (newNames ds).map ρ := by
   induction ds with
   | nil => rfl
   | cons d ds ih =>
-    simpa only [newNames, List.map_cons, List.flatMap_cons, List.map_append,
-      introduced_rename] using congrArg (introduced (AdmissionRenaming.declaration ρ d) ++ ·) ih
+    simp only [newNames, List.map_cons, List.flatMap_cons, List.map_append]
+    rw [introduced_rename ρ d (hr _ (List.mem_cons_self ..))]
+    exact congrArg ((introduced d).map ρ ++ ·)
+      (ih (fun d hd => hr d (List.mem_cons_of_mem _ hd)))
 
 theorem lookup_support {objects : List VObject} {n : Lean.Name} {ci : VConstant}
     (h : FiniteCertificates.lookupConstant objects n = some ci) :
@@ -105,14 +116,27 @@ theorem amalgamate (objects : List VObject) (ready : Ready objects)
     obtain ⟨ci, hc⟩ := ready.support_present n hm
     have hf := hfresh n (List.mem_toFinset.mp hn)
     simp [hf] at hc
-  obtain ⟨ρ, hpolicy, hinterface, havoid⟩ := FiniteRenaming.exists_permutation objects
+  obtain ⟨ρ, hpolicy, hinterface, havoid, hsuffix⟩ := FiniteRenaming.exists_permutation objects
     (newNames rightDs).toFinset (FiniteRenaming.support leftObjects).toFinset hp hi
-  have renamed := FiniteRenaming.history ρ objects hpolicy hinterface hr
+  have hrec : ∀ d ∈ rightDs, AdmissionRenaming.RespectsRecursors ρ d := by
+    intro d hd
+    cases d with
+    | induct block =>
+      intro t ht
+      apply hsuffix
+      · apply List.mem_toFinset.mpr
+        exact List.mem_flatMap.mpr ⟨_, hd, List.mem_flatMap.mpr
+          ⟨t, ht, by simp⟩⟩
+      · apply List.mem_toFinset.mpr
+        exact List.mem_flatMap.mpr ⟨_, hd, List.mem_flatMap.mpr
+          ⟨t, ht, by simp⟩⟩
+    | _ => trivial
+  have renamed := FiniteRenaming.history ρ objects hpolicy hinterface hr hrec
   have hregular := regular_history ready.protected_present renamed
   have hnew : ∀ n ∈ newNames (rightDs.map (AdmissionRenaming.declaration ρ)),
       left.constants n = none := by
     intro n hn
-    rw [newNames_rename] at hn
+    rw [newNames_rename ρ rightDs hrec] at hn
     obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hn
     have ha := havoid m (List.mem_toFinset.mpr hm)
     rw [← he]

@@ -7,6 +7,7 @@ import Research.AdmissionHistory
 import Research.AdmissionRenaming
 import Research.ArithmeticAxiomCore
 import Research.ArithmeticAxiomCoreChecks
+import Research.ArithmeticAxiomExtensions
 import Research.ArithmeticCertificateInstance
 import Research.ArithmeticInterface
 import Research.ArithmeticOrderBase
@@ -59,9 +60,11 @@ import Research.ExtensionEnumeration
 import Research.ExtensionalityPrelude
 import Research.FiniteAdmission
 import Research.FiniteCertificates
+import Research.FinitePermutation
 import Research.FiniteRenaming
 import Research.FiniteSideConditions
 import Research.FiniteSupport
+import Research.FiniteUpdates
 import Research.FreshNames
 import Research.FunctionEvaluation
 import Research.FunctionEvaluationReduction
@@ -138,6 +141,7 @@ import Research.SequentEncoding
 import Research.SequentRules
 import Research.SourceInduction
 import Research.SourceValuations
+import Research.StructuredFreshNames
 import Research.Substitution
 import Research.SubtypeDefinitions
 import Research.SubtypeProperty
@@ -150,3 +154,6 @@ import Research.UniversalClosure
 import Research.WrapperAdmission
 import Research.WrapperAdmissionChecker
 import Research.WrapperAdmissionChecks
+import Research.WrapperComputability
+import Research.WrapperHistoryChecks
+import Research.WrapperRenaming

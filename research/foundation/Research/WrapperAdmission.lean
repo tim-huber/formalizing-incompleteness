@@ -11,7 +11,7 @@ rather than accepting an arbitrary recursor from a caller.
 
 This establishes well-typedness and preservation of environment ordering for
 the restricted shape. It is not general inductive admission, a consistency
-proof, or a new branch of `SafeAdmission.Step`.
+proof. `SafeAdmission.Step` uses this generator for its restricted inductive branch.
 -/
 
 open Lean4Lean

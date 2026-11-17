@@ -14,7 +14,8 @@ bigger. The insistence on checking the proofs stayed.
 
 **Current status:** a general incompleteness-transfer theorem and several
 supporting constructions are checked. A fixed Lean4Lean core with arithmetic
-axioms provides a completed concrete case study. The broader framework and its
+axioms and its supported declaration histories provide completed concrete case studies.
+The broader framework and its
 application to a full specification of Lean remain research in progress.
 
 ## The research direction
@@ -47,7 +48,8 @@ general theorem can still require substantial work to instantiate.
 | Establish effective enumeration | [Computable numerical certificates](research/foundation/Research/ArithmeticCertificateInstance.lean) capture all arithmetic proofs in a finite core environment. | Both soundness and completeness are proved; certificates lose no derivations. |
 | Complete a concrete application | [Conditional incompleteness of a fixed Lean4Lean core](research/foundation/Research/ArithmeticAxiomCore.lean) with explicit arithmetic axioms. | Every construction is supplied; consistency is the sole remaining hypothesis. |
 | Extend the argument beyond one environment | [Conditional incompleteness over supported declaration histories](research/foundation/Research/ExtensionBridge.lean). | Covers the implemented admission rules, with explicit initial-interface, arithmetic, and consistency assumptions. |
-| Generate a restricted inductive package | [One-field wrapper admission](research/foundation/Research/WrapperAdmissionChecker.lean) recognizes a declaration schema and generates its headers and dependent recursor equation. | Preserves ordering and existing declarations for arbitrary fresh names; not yet integrated into declaration histories. |
+| Generate a restricted inductive package | [One-field wrapper admission](research/foundation/Research/WrapperAdmissionChecker.lean) recognizes a declaration schema and generates its headers and dependent recursor equation. | Integrated into checked histories, effective enumeration, renaming, and replay; recursive and indexed inductives remain open. |
+| Complete an extensible application | [Conditional incompleteness across all supported histories](research/foundation/Research/ArithmeticAxiomExtensions.lean) starting from the fixed arithmetic core. | Consistency of the entire extension system is the sole hypothesis, including histories that introduce wrappers and use them in later definitions. |
 
 The concrete case study returns a **well-typed arithmetic proposition** with no
 proof of either it or its negation in the specified system. Its eighteen added
@@ -55,6 +57,11 @@ axioms are object-system data, distinct from the host Lean axioms used to check
 the metatheorem. The [research overview](research/foundation/README.md) explains
 this result; the [exact axiom manifest](research/foundation/docs/reference.md#exact-scope-of-the-fixed-system)
 defines its boundaries.
+
+The extension result quantifies over **every finite permitted declaration history**.
+Its consistency assumption covers that whole growing system; consistency of the
+starting environment alone is not enough. A [checked example](research/foundation/Research/WrapperHistoryChecks.lean)
+introduces a wrapper and then defines a value containing a natural number.
 
 ## Open work
 
@@ -104,6 +111,8 @@ essential.
   is the compact mathematical center of the project.
 - **The concrete milestone:** [ArithmeticAxiomCore.lean](research/foundation/Research/ArithmeticAxiomCore.lean)
   assembles the fixed environment and its incompleteness theorem.
+- **The extensible milestone:** [ArithmeticAxiomExtensions.lean](research/foundation/Research/ArithmeticAxiomExtensions.lean)
+  supplies the concrete starting interface for incompleteness across checked histories.
 - **The architecture:** the [research overview](research/foundation/README.md)
   maps the main constructions; the [technical reference](research/foundation/docs/reference.md)
   contains the full module inventory.

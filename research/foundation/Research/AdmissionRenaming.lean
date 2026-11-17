@@ -1,9 +1,10 @@
-import Research.EnvironmentRenaming
+import Research.WrapperRenaming
 
 /-!
 The completed safe declaration rules are invariant under permutations fixing
 the finite set of names used by the classical axiom whitelist and quotient
-primitives. This transports actual histories, not just individual proof terms.
+primitives and respecting generated recursor names. This transports actual
+histories, not just individual proof terms.
 -/
 
 open Lean4Lean
@@ -37,6 +38,17 @@ def declaration : VDecl → VDecl
   | .quot => .quot
   | .induct d => .induct { d with types := d.types.map (inductiveType ρ) }
   | .mutualDef ds => .mutualDef (ds.map (defVal ρ))
+
+/-- Generated recursor names must remain attached to their inductive type after
+renaming. Non-inductive declarations impose no additional naming condition. -/
+def RespectsRecursors : VDecl → Prop
+  | .induct d => ∀ t ∈ d.types,
+      ρ (.str t.name "rec") = .str (ρ t.name) "rec"
+  | _ => True
+
+@[simp] theorem wrapper_declaration (n : WrapperAdmission.Names) :
+    declaration ρ (.induct (WrapperAdmission.declaration n)) =
+      .induct (WrapperAdmission.declaration (n.rename ρ)) := rfl
 
 /-- Every name that has to retain its privileged meaning under admission. -/
 def protectedNames : List Lean.Name :=
@@ -124,7 +136,7 @@ private theorem quot_add (h : FixesPolicy ρ) {env env' : VEnv} (hq : env.addQuo
   simp [addDefEq, he]
 
 theorem step (hf : FixesPolicy ρ) {env env' : VEnv} {d : VDecl}
-    (h : SafeAdmission.Step env d env') :
+    (h : SafeAdmission.Step env d env') (hr : RespectsRecursors ρ d) :
     SafeAdmission.Step (environment ρ env) (declaration ρ d) (environment ρ env') := by
   cases h with
   | admitAxiom ha ht hc =>
@@ -139,13 +151,22 @@ theorem step (hf : FixesPolicy ρ) {env env' : VEnv} {d : VDecl}
     exact .admitOpaque (constant_wf ρ (maps ρ _) ht) (typing ρ (maps ρ _) hv) (addConst ρ hc)
   | checkExample ht hv =>
     exact .checkExample (constant_wf ρ (maps ρ _) ht) (typing ρ (maps ρ _) hv)
-  | quotient hr hc => exact .quotient (quot_ready ρ hf hr) (quot_add ρ hf hc)
+  | quotient hready hc => exact .quotient (quot_ready ρ hf hready) (quot_add ρ hf hc)
+  | wrapper ha =>
+    rw [wrapper_declaration]
+    apply SafeAdmission.Step.wrapper
+    apply WrapperAdmission.rename_add ρ _ _ ha
+    simpa [RespectsRecursors, WrapperAdmission.declaration,
+      WrapperAdmission.Names.recName, WrapperAdmission.Names.rename] using hr
 
 theorem history (hf : FixesPolicy ρ) {env env' : VEnv} {ds : List VDecl}
-    (h : SafeAdmission.History env ds env') :
+    (h : SafeAdmission.History env ds env')
+    (hr : ∀ d ∈ ds, RespectsRecursors ρ d) :
     SafeAdmission.History (environment ρ env) (ds.map (declaration ρ)) (environment ρ env') := by
   induction h with
   | nil => exact .nil
-  | cons hs _ ih => exact .cons (step ρ hf hs) ih
+  | cons hs _ ih =>
+    exact .cons (step ρ hf hs (hr _ (List.mem_cons_self ..)))
+      (ih (fun d hd => hr d (List.mem_cons_of_mem _ hd)))
 
 end VibeMath.Research.AdmissionRenaming
