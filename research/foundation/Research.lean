@@ -147,3 +147,6 @@ import Research.TraceComputability
 import Research.Transfer
 import Research.TranslationComputability
 import Research.UniversalClosure
+import Research.WrapperAdmission
+import Research.WrapperAdmissionChecker
+import Research.WrapperAdmissionChecks

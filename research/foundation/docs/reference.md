@@ -182,6 +182,7 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [DeclarationReplay.lean](../Research/DeclarationReplay.lean), [HistoryAmalgamation.lean](../Research/HistoryAmalgamation.lean) | Replay body-checked declarations over larger environments and combine two histories after private renaming. The initial finite interface must contain the protected names and all names used by its stored objects. |
 | [JointProofs.lean](../Research/JointProofs.lean), [ArithmeticSupport.lean](../Research/ArithmeticSupport.lean) | Place any finite family of supported proofs in one common extension; prove all arithmetic translations use only the twelve initial signature names. |
 | [ExtensionBridge.lean](../Research/ExtensionBridge.lean) | Derive negation compatibility and deduction closure across all supported histories. Applies Gödel–Rosser to this extension system, reducing the remaining arithmetic premise to the existing seventeen-sentence base and standard lookups. |
+| [WrapperAdmission.lean](../Research/WrapperAdmission.lean), [WrapperAdmissionChecker.lean](../Research/WrapperAdmissionChecker.lean), [WrapperAdmissionChecks.lean](../Research/WrapperAdmissionChecks.lean) | Generate the one-parameter, one-field, nonrecursive wrapper schema for arbitrary names. Prove exact recognition, finite/abstract update agreement, success for distinct fresh names, ordering preservation, and monotonicity. Compare all headers and metadata with native Lean and kernel-check the generated equation. Separate from SafeAdmission.Step and its enumeration. |
 | [NatAdmission.lean](../Research/NatAdmission.lean), [NatAdmissionChecks.lean](../Research/NatAdmissionChecks.lean) | Construct a concrete ordered core environment containing Nat, zero, successor, Nat.rec, and both computation equations. Check its metadata, signatures, and reduction right-hand sides against native Lean. This package is not yet connected to general inductive admission or SafeAdmission.Step. |
 | [NativeDeclarationData.lean](../Research/NativeDeclarationData.lean), [DefinitionAdmission.lean](../Research/DefinitionAdmission.lean) | Export safe native declarations as literal data and admit them only after separate formal core proofs of their headers and bodies. Definition projections use named native functions where available, with casesOn for the projection itself. Theorem export expands projections directly through primitive recursors to avoid generated-helper cycles. Natural-number notation is lowered when it reduces to a native literal. Every expansion is checked against the native term and rejects incomplete elaboration. Opaque theorem admission checks the body but stores no unfolding equation. |
 | [NatRecursorDefinitions.lean](../Research/NatRecursorDefinitions.lean) | Prove the actual native Nat.recOn and Nat.casesOn definitions admissible over the concrete Nat package. |
@@ -310,6 +311,15 @@ target proof. Untypable expressions cannot serve as the witness.
    Nat.casesOn, Nat.below, PProd.casesOn, PProd.fst, and PProd.snd definitions
    have separate checked headers/bodies and safe definition-admission steps.
    These concrete packages are not yet branches of the general admission relation.
+   `WrapperAdmission` adds a name-parametric generator for the exact schema
+   `Wrap (A : Sort u) : Sort (max 1 u)` with one constructor `A → Wrap A`.
+   Its recognizer is sound and accepts every generated declaration; its finite
+   update agrees with the abstract update, rejects collisions, and succeeds for
+   pairwise distinct fresh names. Successful admission preserves ordering and
+   prior observations, without caller-supplied header or recursor typing proofs.
+   Native checks cover the headers, metadata, and complete computation equation.
+   This does not establish consistency or generic native correspondence, and
+   this schema is not yet integrated into the history/enumeration machinery.
 2. **Establish the signature.** The twelve arithmetic lookup facts are now
    supplied for a concrete ordered environment. `LogicalEliminators.sentence_typed`
    proves every translated arithmetic sentence has type Prop there, without a

@@ -47,6 +47,7 @@ general theorem can still require substantial work to instantiate.
 | Establish effective enumeration | [Computable numerical certificates](research/foundation/Research/ArithmeticCertificateInstance.lean) capture all arithmetic proofs in a finite core environment. | Both soundness and completeness are proved; certificates lose no derivations. |
 | Complete a concrete application | [Conditional incompleteness of a fixed Lean4Lean core](research/foundation/Research/ArithmeticAxiomCore.lean) with explicit arithmetic axioms. | Every construction is supplied; consistency is the sole remaining hypothesis. |
 | Extend the argument beyond one environment | [Conditional incompleteness over supported declaration histories](research/foundation/Research/ExtensionBridge.lean). | Covers the implemented admission rules, with explicit initial-interface, arithmetic, and consistency assumptions. |
+| Generate a restricted inductive package | [One-field wrapper admission](research/foundation/Research/WrapperAdmissionChecker.lean) recognizes a declaration schema and generates its headers and dependent recursor equation. | Preserves ordering and existing declarations for arbitrary fresh names; not yet integrated into declaration histories. |
 
 The concrete case study returns a **well-typed arithmetic proposition** with no
 proof of either it or its negation in the specified system. Its eighteen added

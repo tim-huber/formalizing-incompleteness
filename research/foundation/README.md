@@ -99,6 +99,18 @@ inductive admission and the full standard arithmetic environment remain
 unfinished. The fixed-core theorem is a completed test of the approach; those
 remaining tasks are part of extending its reach.
 
+A first reusable inductive schema is now checked:
+[`WrapperAdmission`](Research/WrapperAdmission.lean) generates the package for
+`Wrap (A : Sort u) : Sort (max 1 u)` with constructor `mk : A → Wrap A`.
+The names are inputs; the headers and dependent computation equation are
+constructed by the implementation. The [executable checker](Research/WrapperAdmissionChecker.lean)
+recognizes exactly that schema and rejects occupied names. Its soundness theorem
+preserves ordering and prior environment observations. Native integration checks
+compare the generated package with a Lean declaration and kernel-check the equation.
+This is a bounded step toward general admission: it does not yet support recursion,
+indices, multiple constructors, or integration with the history/enumeration machinery.
+Ordering and well-typed equations alone do not establish consistency.
+
 The [technical reference](docs/reference.md) preserves the full module inventory,
 induction construction, transfer argument, upstream specification gaps, and
 remaining mathematical work. [Scratch work](../scratch/README.md) is explicitly
