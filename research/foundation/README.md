@@ -144,13 +144,15 @@ This remains a bounded step toward general admission. Ordering and well-typed
 equations alone do not establish consistency, and finite native comparisons do
 not establish a general correspondence theorem.
 
-The arithmetic branch has now constructed six of the seventeen PA-minus
+The arithmetic branch has now constructed seven of the seventeen PA-minus
 witnesses inside the modeled environment, without the extra object-arithmetic
 axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`,
-[`ltTri`](Research/ArithmeticTrichotomy.lean), and
-[`ltIrrefl`](Research/ArithmeticIrreflexivity.lean). Trichotomy uses nested induction;
+[`ltTri`](Research/ArithmeticTrichotomy.lean),
+[`ltIrrefl`](Research/ArithmeticIrreflexivity.lean), and
+[`addZero`](Research/ArithmeticAdditionZero.lean). Trichotomy uses nested induction;
 irreflexivity uses predecessor cancellation and a zero discriminator whose computation
-is proved from the recursor equations. All order-only axioms are covered. Eleven
+is proved from the recursor equations. Addition at zero is derived from the actual
+compiled wrapper and worker. All order-only axioms are covered. Ten
 base witnesses and the successor-as-addition-by-one bridge remain to be supplied.
 The native course-of-values and case-analysis wrappers now have both computation
 equations derived inside the model and available at arbitrary universes, providing

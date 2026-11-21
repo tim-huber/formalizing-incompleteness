@@ -237,6 +237,9 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [NatBrecOnReduction.lean](../Research/NatBrecOnReduction.lean), [NatBrecOnChecks.lean](../Research/NatBrecOnChecks.lean) | Derive both native course-of-values computation equations from the admitted helper, primitive recursion, history conversions, and product projection. Prove the closed equations in the concrete environment and check both with the native kernel. |
 | [NatBrecOnInstances.lean](../Research/NatBrecOnInstances.lean) | Instantiate both course-of-values computation rules at arbitrary universes. A concrete interface packages the proved lookup and equation facts and is preserved by checked extensions. |
 | [NatCasesReduction.lean](../Research/NatCasesReduction.lean), [NatCasesInstances.lean](../Research/NatCasesInstances.lean), [NatCasesChecks.lean](../Research/NatCasesChecks.lean) | Derive both native case-analysis equations from primitive recursion, instantiate them at arbitrary universes, and check the closed equations with the native kernel. |
+| [NatMatcherReduction.lean](../Research/NatMatcherReduction.lean) | Derive zero and successor computation for the shared native arithmetic matcher, with its name and result universe explicit. |
+| [NatAddWorkerReduction.lean](../Research/NatAddWorkerReduction.lean), [NatAddReduction.lean](../Research/NatAddReduction.lean) | Prove the native addition worker ignores its empty history at zero, then compose actual wrapper, course-of-values, and worker reductions to derive addition at zero. |
+| [ArithmeticAdditionZero.lean](../Research/ArithmeticAdditionZero.lean) | Body-check the reflexivity proof using the derived computation, supply addZero at the exact translated type, and preserve the earlier six witnesses. |
 | [NatAddMatcher.lean](../Research/NatAddMatcher.lean) | Check and admit Nat.add.match_1, the actual compiled pattern-matching helper in the pinned Lean version. Its admission is followed by the checked recursive worker and final addition definition. |
 | [NatBelowInstances.lean](../Research/NatBelowInstances.lean), [NatArithmeticHistory.lean](../Research/NatArithmeticHistory.lean) | Instantiate below unfolding and computation at arbitrary universes, then specialize to the Nat → Nat arithmetic motive. Prove the successor-history projection well typed, including explicit universe normalization and unfolding. |
 | [NatAddWorker.lean](../Research/NatAddWorker.lean), [NatAddDefinition.lean](../Research/NatAddDefinition.lean) | Check and admit the actual native Nat.add._f and Nat.add bodies. Construct the final ordered environment and prove the exact Nat.add lookup required by the arithmetic signature. This proves admission, not the seventeen arithmetic laws. |
@@ -443,8 +446,9 @@ target proof. Untypable expressions cannot serve as the witness.
    `Eq.ndrec`. `PeanoMinusBase.Proofs` lists seventeen arithmetic sentences.
    `NatOrderProofs.zeroLtOne`, `ArithmeticOrderBase.zeroLe`, and
    `ArithmeticTransitivity.ltTrans`, `ArithmeticPositiveOne.oneLeOfZeroLt`, and
-   `ArithmeticTrichotomy.ltTri`, and `ArithmeticIrreflexivity.ltIrrefl` supply six
-   actual object-theory witnesses, leaving eleven involving addition or multiplication.
+   `ArithmeticTrichotomy.ltTri`, `ArithmeticIrreflexivity.ltIrrefl`, and
+   `ArithmeticAdditionZero.addZero` supply seven actual object-theory witnesses,
+   leaving ten involving addition or multiplication.
    Native kernel checks of all translations remain separate evidence.
    `ArithmeticStrength.isigma_one` then supplies
    the full IΣ₁ axiom obligation.
