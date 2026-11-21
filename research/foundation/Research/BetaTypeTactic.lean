@@ -3,7 +3,10 @@ import Research.BetaTyping
 /-!
 A proof-producing convenience tactic for core typing with beta and universe conversions.
 It uses only typing constructors and the already proved conversion lemmas.
-Failure to synthesize a derivation is a tactic failure, never an axiom.
+The final fallback handles beta conversion under dependent-function binders,
+only after the term and expected type are determined. `beta_defeq` also exposes
+this conversion explicitly. It is a limited search procedure, not a complete
+normalizer. Failure to synthesize a derivation is a tactic failure, never an axiom.
 -/
 
 open Lean4Lean
@@ -35,6 +38,16 @@ elab (name := guardCoreApplication) "guard_core_application" : tactic => withMai
   let term ← whnf target.getAppArgs[3]!
   unless term.isAppOf ``VExpr.app do throwError "Expected an application"
 
+/-- Enable the final conversion fallback only for a fixed dependent-function type. -/
+elab (name := guardCoreForallTarget) "guard_core_forall_target" : tactic => withMainContext do
+  let target ← whnf (← getMainTarget)
+  unless target.isAppOfArity ``VEnv.IsDefEq 6 do throwError "Expected core typing"
+  let term ← instantiateMVars target.getAppArgs[3]!
+  if term.hasExprMVar then throwError "Expected a determined term"
+  let ty ← whnf (← instantiateMVars target.getAppArgs.back!)
+  unless ty.isAppOf ``VExpr.forallE && !ty.hasExprMVar do
+    throwError "Expected a determined dependent-function type"
+
 /-- Prove universe equivalence by reducing its expression and solving the level arithmetic. -/
 elab (name := betaUniverse) "beta_universe" : tactic => withMainContext do
   let goal ← getMainGoal
@@ -54,6 +67,35 @@ elab (name := betaUniverse) "beta_universe" : tactic => withMainContext do
 syntax (name := betaTypeRaw) "beta_type_raw" : tactic
 /-- Construct a core typing derivation using beta and universe conversion when needed. -/
 syntax (name := betaType) "beta_type" : tactic
+
+/-- Refuse conversion search until both type expressions are fixed. -/
+elab (name := guardBetaEquality) "guard_beta_equality" : tactic => withMainContext do
+  let target ← whnf (← getMainTarget)
+  unless target.isAppOfArity ``VEnv.IsDefEq 6 do throwError "Expected core equality"
+  let args := target.getAppArgs
+  let left ← instantiateMVars args[3]!
+  let right ← instantiateMVars args[4]!
+  if left.hasExprMVar || right.hasExprMVar then throwError "Expected determined expressions"
+
+/-- Prove type equalities by beta contraction and dependent-function congruence. -/
+syntax (name := betaDefeq) "beta_defeq" : tactic
+
+macro_rules
+  | `(tactic| beta_defeq) => `(tactic|
+    guard_beta_equality; first
+    | solve | beta_type_raw
+    | solve
+      | refine beta_left (B := .sort ?_) ?_ ?_ ?_ <;>
+          (first | beta_defeq | beta_type | skip)
+    | solve
+      | refine beta_right (B := .sort ?_) ?_ ?_ ?_ <;>
+          (first | beta_defeq | beta_type | skip)
+    | solve
+      | refine forall_prop_eq (u := ?_) ?_ ?_ ?_ <;>
+          (first | beta_defeq | decide | skip)
+    | solve
+      | refine IsDefEq.forallEDF (u := ?_) (v := ?_) ?_ ?_ <;>
+          (first | beta_defeq | skip))
 
 macro_rules
   | `(tactic| beta_type_raw) => `(tactic|
@@ -75,4 +117,8 @@ macro_rules
     | solve
       | guard_core_application
         refine VibeMath.Research.BetaTyping.convert (A := ?_) (u := ?_) ?_ ?_ <;>
-          (first | beta_type_raw | (refine IsDefEq.beta (B := .sort ?_) ?_ ?_ <;> (first | beta_type_raw | skip)) | skip))
+          (first | beta_type_raw | (refine IsDefEq.beta (B := .sort ?_) ?_ ?_ <;> (first | beta_type_raw | skip)) | skip)
+    | solve
+      | guard_core_forall_target
+        refine VibeMath.Research.BetaTyping.convert (A := ?_) (u := ?_) ?_ ?_ <;>
+          (first | beta_type_raw | beta_defeq | skip))
