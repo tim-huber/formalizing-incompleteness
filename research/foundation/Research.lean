@@ -5,6 +5,7 @@ import Research.AdmissionChecks
 import Research.AdmissionComputability
 import Research.AdmissionHistory
 import Research.AdmissionRenaming
+import Research.ArithmeticAdditionRecursion
 import Research.ArithmeticAdditionZero
 import Research.ArithmeticAxiomCore
 import Research.ArithmeticAxiomCoreChecks
@@ -107,6 +108,7 @@ import Research.LogicalDefinitions
 import Research.LogicalEliminators
 import Research.LogicalInterface
 import Research.NameCoding
+import Research.NatAddChecks
 import Research.NatAddDefinition
 import Research.NatAddMatcher
 import Research.NatAddReduction
@@ -115,6 +117,7 @@ import Research.NatAddWorkerReduction
 import Research.NatAdmission
 import Research.NatAdmissionChecks
 import Research.NatArithmeticHistory
+import Research.NatArithmeticHistoryReduction
 import Research.NatBelowDefinition
 import Research.NatBelowInstances
 import Research.NatBelowReduction

@@ -92,10 +92,11 @@ theorem zero_typed {Γ : List VExpr} : env.HasType 0 Γ zeroBranch zeroBranchTyp
 
 include nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup in
 /-- The successor worker branch reads and increments the preceding result. -/
-theorem successor_typed {Γ : List VExpr}
+theorem successor_body {Γ : List VExpr}
     (ordered : env.Ordered) (contextWF : OnCtx Γ (env.IsType 0))
     (equation : env.defeqs below.toDefEq) (recEquation : env.defeqs NatAdmission.succEquation) :
-    env.HasType 0 Γ succBranch succBranchType := by
+    env.HasType 0 (history (successor (.bvar 0)) :: number :: number :: Γ)
+      (successor (.app (projection (.bvar 1) (.bvar 0)) (.bvar 2))) number := by
   have hctx : OnCtx (number :: number :: Γ) (env.IsType 0) :=
     ⟨⟨contextWF, _, number_type nat⟩, _, number_type nat⟩
   have hs : env.HasType 0 (number :: number :: Γ) (successor (.bvar 0)) number := by type_tac
@@ -109,7 +110,18 @@ theorem successor_typed {Γ : List VExpr}
   have happ := VEnv.HasType.app hproj (show env.HasType 0
     (history (successor (.bvar 0)) :: number :: number :: Γ) (.bvar 2) number by type_tac)
   have hvalue := VEnv.HasType.app (VEnv.HasType.const succLookup (ls := []) (U := 0) (by decide) rfl) happ
-  exact VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam hhistory hvalue))
+  exact hvalue
+
+include nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup in
+/-- Abstract the three arguments of the checked successor computation. -/
+theorem successor_typed {Γ : List VExpr}
+    (ordered : env.Ordered) (contextWF : OnCtx Γ (env.IsType 0))
+    (equation : env.defeqs below.toDefEq) (recEquation : env.defeqs NatAdmission.succEquation) :
+    env.HasType 0 Γ succBranch succBranchType :=
+  VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam (number_type nat)
+    (VEnv.HasType.lam (history_type_one nat belowLookup (by type_tac))
+      (successor_body nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup
+        ordered contextWF equation recEquation)))
 
 include nat zeroLookup succLookup belowLookup in
 /-- Assemble the common compiled worker from independently checked branches. -/

@@ -1,5 +1,6 @@
 import Research.NatAddDefinition
 import Research.NatAddWorkerReduction
+import Research.NatArithmeticHistoryReduction
 
 /-! Derive native addition at zero from its actual compiled wrapper and worker.
 The course-of-values and matcher equations used here are proved computation
@@ -76,6 +77,37 @@ theorem zero_rule {Γ : List VExpr} {a : VExpr}
       (NatAddWorkerReduction.zero_rule C matcherLookup casesLookup contextWF workerEquation
         matcherEquation casesEquation empty ha))
 
+include C matcherLookup casesLookup brecLookup workerLookup in
+/-- Addition at a successor increments the previous addition result. -/
+theorem succ_rule {Γ : List VExpr} {a n : VExpr}
+    (contextWF : OnCtx Γ (env.IsType 0)) (definition : env.defeqs NatAddDefinition.addition.toDefEq)
+    (workerEquation : env.defeqs NatAddWorker.worker.toDefEq)
+    (matcherEquation : env.defeqs (NatMatcherReduction.equation NatAddMatcher.matcher.name))
+    (casesEquation : env.defeqs NatRecursorDefinitions.casesOn.toDefEq)
+    (ha : env.HasType 0 Γ a number) (hn : env.HasType 0 Γ n number) :
+    env.IsDefEq 0 Γ (addition a (NatRecursorReduction.successor n))
+      (NatRecursorReduction.successor (addition a n)) number := by
+  have nat := C.nat
+  have below := C.below
+  have hsn : env.HasType 0 Γ (NatRecursorReduction.successor n) number :=
+    VEnv.HasType.app (VEnv.HasType.const C.succ (ls := []) (by decide) rfl) hn
+  have hf : env.HasType 0 Γ (.const NatAddWorker.worker.name [])
+      (NatBrecOnInstances.functionType one motive) := by beta_type
+  have recursion := NatBrecOnInstances.succ_rule C contextWF (by decide) (motive_type C.nat) hn hf
+  have normalized := convert_eq recursion
+    (VEnv.IsDefEq.beta (B := .sort one) (arrow_type C.nat) hsn)
+  have historyEq := NatBelowInstances.succ_rule C.nat C.zero C.succ C.recursor C.punit C.pprod
+    C.ordered contextWF C.belowEquation C.succEquation (by decide) (motive_type C.nat) hn
+  have helper := NatBrecOnInstances.go_typed C contextWF (by decide) (motive_type C.nat) hn hf
+  have workerStep := NatAddWorkerReduction.succ_rule C matcherLookup casesLookup contextWF
+    workerEquation matcherEquation casesEquation hn (convert helper historyEq.symm) ha
+  have previous := NatArithmeticHistoryReduction.projection_go C contextWF hn hf
+  have additionPrevious := unfold_rule C brecLookup workerLookup contextWF definition ha hn
+  have readPrevious := (VEnv.IsDefEq.appDF previous ha).trans additionPrevious.symm
+  have increment := VEnv.IsDefEq.appDF (VEnv.HasType.const C.succ (ls := []) (by decide) rfl) readPrevious
+  exact (unfold_rule C brecLookup workerLookup contextWF definition ha hsn).trans
+    ((VEnv.IsDefEq.appDF normalized ha).trans (workerStep.trans increment))
+
 /-- The course-of-values interface persists through matcher, worker, and addition admission. -/
 theorem base_interface :
     NatBrecOnInstances.Interface (FiniteCertificates.environment NatAddDefinition.objects) :=
@@ -93,5 +125,18 @@ theorem base_zero : (FiniteCertificates.environment NatAddDefinition.objects).Is
   refine VEnv.IsDefEq.lamDF (number_type rfl) ?_
   exact zero_rule base_interface rfl rfl rfl rfl ⟨trivial, _, number_type rfl⟩
     (by decide) (by decide) (by decide) (by decide) (by beta_type)
+
+/-- The complete native successor equation for addition. -/
+def succEquation : VDefEq := vdefeq((a n : Nat) =>
+  Nat.add a (Nat.succ n) ≡ Nat.succ (Nat.add a n))
+
+set_option maxRecDepth 6000 in
+/-- The concrete admitted native addition definition satisfies its successor equation. -/
+theorem base_succ : (FiniteCertificates.environment NatAddDefinition.objects).IsDefEq
+    succEquation.uvars [] succEquation.lhs succEquation.rhs succEquation.type := by
+  refine VEnv.IsDefEq.lamDF (number_type rfl) (VEnv.IsDefEq.lamDF (number_type rfl) ?_)
+  exact succ_rule base_interface rfl rfl rfl rfl
+    ⟨⟨trivial, _, number_type rfl⟩, _, number_type rfl⟩
+    (by decide) (by decide) (by decide) (by decide) (by beta_type) (by beta_type)
 
 end VibeMath.Research.NatAddReduction

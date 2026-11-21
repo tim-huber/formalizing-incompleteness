@@ -130,6 +130,45 @@ private theorem context_wf : OnCtx context (env.IsType 1) := by
   have below := C.below
   exact ⟨⟨⟨trivial, _, by beta_type⟩, _, by beta_type⟩, _, by beta_type⟩
 
+/-- The helper returns a current value paired with its preceding history. -/
+theorem go_typed {U : Nat} {Γ : List VExpr} {u : VLevel} {m n f : VExpr}
+    (contextWF : OnCtx Γ (env.IsType U)) (hu : u.WF U)
+    (hm : env.HasType U Γ m (.forallE number (.sort u)))
+    (hn : env.HasType U Γ n number) (hf : env.HasType U Γ f (functionType u m)) :
+    env.HasType U Γ (goCall u m n f)
+      (ProductProjectionTyping.product u (NatBelowInstances.level u)
+        (.app m n) (NatBelowInstances.application u m n)) := by
+  have go := C.go
+  have source : env.HasType 1 context
+      (NatBrecOnReduction.goCall (.bvar 2) (.bvar 1) (.bvar 0))
+      (NatBrecOnGo.resultType (.bvar 2) (.bvar 1)) := by beta_type
+  have levels : ∀ l ∈ [u], l.WF U := by simpa using hu
+  have out := (source.instL levels).subst C.ordered (arguments_typed C hu hm hn hf) contextWF
+  simpa [goCall, NatBrecOnReduction.goCall, NatBrecOnGo.resultType,
+    ProductProjectionTyping.product, NatBelowReduction.product, NatBelowDefinition.level,
+    NatBelowInstances.level, NatBelowReduction.application, NatBelowInstances.application,
+    NatBrecOnReduction.arguments, VExpr.instL, VLevel.inst, VExpr.subst, VExpr.Subst.cons] using out
+
+/-- At any universe, the public recursor projects the current result from its helper. -/
+theorem unfold_rule {U : Nat} {Γ : List VExpr} {u : VLevel} {m n f : VExpr}
+    (contextWF : OnCtx Γ (env.IsType U)) (hu : u.WF U)
+    (hm : env.HasType U Γ m (.forallE number (.sort u)))
+    (hn : env.HasType U Γ n number) (hf : env.HasType U Γ f (functionType u m)) :
+    env.IsDefEq U Γ (brecCall u m n f)
+      (ProductProjectionTyping.firstCall u (NatBelowInstances.level u)
+        (.app m n) (NatBelowInstances.application u m n) (goCall u m n f)) (.app m n) := by
+  have source := NatBrecOnReduction.brec_unfold_rule C.nat C.below C.go C.fst C.ordered
+    (context_wf C) C.brecEquation
+    (show env.HasType 1 context (.bvar 2) motiveType by beta_type)
+    (show env.HasType 1 context (.bvar 1) number by beta_type)
+    (show env.HasType 1 context (.bvar 0) (NatBrecOnGo.functionType (.bvar 2)) by beta_type)
+  have levels : ∀ l ∈ [u], l.WF U := by simpa using hu
+  have out := (source.instL levels).subst C.ordered (arguments_typed C hu hm hn hf) contextWF
+  simpa [brecCall, goCall, NatBrecOnReduction.brecCall, NatBrecOnReduction.goCall,
+    NatBrecOnReduction.projection, ProductProjectionTyping.firstCall, NatBelowDefinition.level,
+    NatBelowInstances.level, NatBelowReduction.application, NatBelowInstances.application,
+    NatBrecOnReduction.arguments, VExpr.instL, VLevel.inst, VExpr.subst, VExpr.Subst.cons] using out
+
 /-- At any universe, the zero computation uses the empty recursion history. -/
 theorem zero_rule {U : Nat} {Γ : List VExpr} {u : VLevel} {m f : VExpr}
     (contextWF : OnCtx Γ (env.IsType U)) (hu : u.WF U)

@@ -151,8 +151,10 @@ axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`,
 [`ltIrrefl`](Research/ArithmeticIrreflexivity.lean), and
 [`addZero`](Research/ArithmeticAdditionZero.lean). Trichotomy uses nested induction;
 irreflexivity uses predecessor cancellation and a zero discriminator whose computation
-is proved from the recursor equations. Addition at zero is derived from the actual
-compiled wrapper and worker. All order-only axioms are covered. Ten
+is proved from the recursor equations. Both addition computation equations are derived from the actual
+compiled wrapper and worker. The successor equation has a
+[checked opaque equality proof](Research/ArithmeticAdditionRecursion.lean) for reuse
+in arithmetic induction proofs. All order-only axioms are covered. Ten
 base witnesses and the successor-as-addition-by-one bridge remain to be supplied.
 The native course-of-values and case-analysis wrappers now have both computation
 equations derived inside the model and available at arbitrary universes, providing

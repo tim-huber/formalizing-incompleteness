@@ -54,7 +54,7 @@ theorem body (C : NatBrecOnInstances.Interface env)
     (VEnv.IsDefEq.appDF (VEnv.IsDefEq.appDF equality computation.symm) hn)
 
 /-- The previously admitted arithmetic environment retains every native computation ingredient. -/
-private theorem computation_interface :
+private theorem input_computation :
     NatBrecOnInstances.Interface (FiniteCertificates.environment ArithmeticIrreflexivity.objects) where
   ordered := ArithmeticIrreflexivity.base_ordered
   nat := rfl
@@ -85,11 +85,15 @@ def objects : List VObject := OpaqueAdmission.output ArithmeticIrreflexivity.obj
 theorem step : SafeAdmission.Step (FiniteCertificates.environment ArithmeticIrreflexivity.objects)
     (.opaque witness) (FiniteCertificates.environment objects) :=
   OpaqueAdmission.step _ _ (header rfl rfl rfl rfl)
-    (body computation_interface rfl rfl rfl rfl rfl rfl
+    (body input_computation rfl rfl rfl rfl rfl rfl
       (by decide) (by decide) (by decide) (by decide)) rfl
 
 theorem base_ordered : (FiniteCertificates.environment objects).Ordered :=
   step.ordered ArithmeticIrreflexivity.base_ordered
+
+/-- Native computation capabilities persist after checking the zero-law theorem. -/
+theorem computation_interface : NatBrecOnInstances.Interface (FiniteCertificates.environment objects) :=
+  input_computation.mono step.monotone base_ordered
 
 /-- The seventh finite-base witness has exactly Foundation's translated arithmetic type. -/
 theorem addZero : LeanTarget.Provable (FiniteCertificates.environment objects)
