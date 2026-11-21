@@ -144,11 +144,11 @@ This remains a bounded step toward general admission. Ordering and well-typed
 equations alone do not establish consistency, and finite native comparisons do
 not establish a general correspondence theorem.
 
-The arithmetic branch has now constructed four of the seventeen PA-minus
+The arithmetic branch has now constructed five of the seventeen PA-minus
 witnesses inside the modeled environment, without the extra object-arithmetic
-axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, and
-[`oneLeOfZeroLt`](Research/ArithmeticPositiveOne.lean). The latest proof reuses
-checked order induction, successor monotonicity, and order splitting. Thirteen
+axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`, and
+[`ltTri`](Research/ArithmeticTrichotomy.lean). Trichotomy uses two nested natural-number
+inductions and checked zero/successor comparison lemmas. Twelve
 base witnesses and the successor-as-addition-by-one bridge remain to be supplied.
 
 The [technical reference](docs/reference.md) preserves the full module inventory,

@@ -17,6 +17,7 @@ import Research.ArithmeticStrength
 import Research.ArithmeticSuccessorOrder
 import Research.ArithmeticSupport
 import Research.ArithmeticTransitivity
+import Research.ArithmeticTrichotomy
 import Research.Audit
 import Research.AxiomAdmission
 import Research.BetaTypeTactic
