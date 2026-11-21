@@ -1,6 +1,6 @@
 import Research.SafeAdmission
 import Research.FiniteUpdates
-import Research.WrapperAdmissionChecker
+import Research.InductiveAdmissionChecker
 
 /-! Finite data updates corresponding exactly to safe declaration admission. -/
 
@@ -43,14 +43,14 @@ theorem addQuotient_correct (objects : List VObject) :
         | some os₄ => simp [equation_environment]
 
 /-- Apply only the finite-data update for a supported declaration. Header/body checking occurs
-separately; only the exact wrapper inductive schema is supported; mutual definitions are rejected. -/
+separately; only the two proved inductive schemas are supported; mutual definitions are rejected. -/
 def update (objects : List VObject) : VDecl → Option (List VObject)
   | .axiom ci => addConstant objects ci.name ci.toVConstant
   | .def ci => (addConstant objects ci.name ci.toVConstant).map (.defeq ci.toDefEq :: ·)
   | .opaque ci => addConstant objects ci.name ci.toVConstant
   | .example _ => some objects
   | .quot => addQuotient objects
-  | .induct d => WrapperAdmission.admit objects d
+  | .induct d => InductiveAdmissionChecker.admit objects d
   | .mutualDef _ => none
 
 theorem realize_step {objects : List VObject} {d : VDecl} {env' : VEnv}
@@ -63,11 +63,20 @@ theorem realize_step {objects : List VObject} {d : VDecl} {env' : VEnv}
     exact ⟨.defeq ci.toDefEq :: os, by simp [update, hos], by rw [equation_environment, henv]⟩
   | admitOpaque _ _ added => exact addConstant_realize added
   | checkExample => exact ⟨objects, rfl, rfl⟩
-  | wrapper added =>
+  | @wrapper _ n added =>
     rw [← WrapperAdmission.addFinite_correct] at added
     obtain ⟨os, hos, he⟩ := Option.map_eq_some_iff.mp added
-    exact ⟨os, by simp [update, WrapperAdmission.admit,
-      WrapperAdmission.recognize_declaration, hos], he⟩
+    refine ⟨os, ?_, he⟩
+    change InductiveAdmissionChecker.admit objects
+      (InductiveAdmissionChecker.declaration (.inl n)) = some os
+    simpa [InductiveAdmissionChecker.addFinite] using hos
+  | @unary _ n added =>
+    rw [← UnaryInductiveAdmission.addFinite_correct] at added
+    obtain ⟨os, hos, he⟩ := Option.map_eq_some_iff.mp added
+    refine ⟨os, ?_, he⟩
+    change InductiveAdmissionChecker.admit objects
+      (InductiveAdmissionChecker.declaration (.inr n)) = some os
+    simpa [InductiveAdmissionChecker.addFinite] using hos
   | quotient _ added =>
     rw [← addQuotient_correct] at added
     exact Option.map_eq_some_iff.mp added

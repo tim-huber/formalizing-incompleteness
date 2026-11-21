@@ -26,7 +26,7 @@ private theorem regular_step {env env' : VEnv} {d : VDecl}
     (hp : ∀ n ∈ AdmissionRenaming.protectedNames, env.contains n)
     (h : SafeAdmission.Step env d env') : Regular d := by
   cases h with
-  | definition | admitOpaque | checkExample | wrapper => trivial
+  | definition | admitOpaque | checkExample | wrapper | unary => trivial
   | admitAxiom ha _ hc =>
     rcases DeclarationPolicy.allowedAxiom_name ha with hn | hn | hn
     · obtain ⟨ci, hi⟩ := hp ``propext (by decide)

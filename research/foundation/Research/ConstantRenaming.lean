@@ -1,4 +1,4 @@
-import Research.SafeAdmission
+import Lean4Lean.Theory.Typing.Lemmas
 
 /-!
 Uniform renaming of global constants preserves every core inference rule.

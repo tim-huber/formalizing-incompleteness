@@ -7,7 +7,7 @@ import Research.ClassicalBaseExtensions
 The starting environment is exactly `ArithmeticAxiomCore.objects`, including
 its eighteen explicit object-arithmetic axioms. Proofs may extend that base by
 any finite history of `SafeAdmission.Step`, including the generated one-field
-wrapper schema, definitions, opaque declarations, and checked examples.
+wrapper and recursive unary schemas, definitions, opaque declarations, and checked examples.
 
 All interface, arithmetic, enumeration, and history-combination obligations are
 supplied. The sole remaining hypothesis is consistency of this EXTENSION

@@ -1,7 +1,8 @@
 import Research.SafeAdmission
+import Research.GeneratedPackage
 
 /-!
-Replay checked definitions, opaque declarations, and generated wrappers over a larger environment
+Replay checked definitions, opaque declarations, and generated inductive schemas over a larger environment
 when their new names remain fresh. Each body is still checked before its name
 is added. Freshness of later declarations is derived from the original history.
 -/
@@ -26,116 +27,34 @@ def introduced : VDecl → List Lean.Name
 /-- Concatenate introduced names in declaration order. -/
 def newNames (ds : List VDecl) : List Lean.Name := ds.flatMap introduced
 
-private theorem addConst_fresh {env env' : VEnv} {n : Lean.Name} {ci : VConstant}
-    (h : env.addConst n ci = some env') : env.constants n = none := by
-  unfold VEnv.addConst at h
-  cases hn : env.constants n <;> simp_all
-
-private theorem addConst_unchanged {env env' : VEnv} {n q : Lean.Name} {ci : VConstant}
-    (h : env.addConst n ci = some env') (hn : q ≠ n) : env'.constants q = env.constants q := by
-  have hf := addConst_fresh h
-  unfold VEnv.addConst at h
-  rw [hf] at h
-  cases h
-  simp [Ne.symm hn]
-
-private theorem addConst_replay {env env' larger : VEnv} {n : Lean.Name} {ci : VConstant}
-    (h : env.addConst n ci = some env') (le : env ≤ larger) (hf : larger.constants n = none) :
-    ∃ larger', larger.addConst n ci = some larger' ∧ env' ≤ larger' := by
-  have hs := addConst_fresh h
-  unfold VEnv.addConst at h
-  rw [hs] at h
-  cases h
-  refine ⟨{ larger with constants := fun q => if n = q then some ci else larger.constants q }, ?_, ?_⟩
-  · simp [VEnv.addConst, hf]
-  · constructor
-    · intro q value hq
-      by_cases he : n = q
-      · simpa [he] using hq
-      · exact (by simpa [he] using le.constants (by simpa [he] using hq))
-    · exact le.defeqs
-
-private theorem addDefEq_mono {env larger : VEnv} (h : env ≤ larger) (df : VDefEq) :
-    env.addDefEq df ≤ larger.addDefEq df :=
-  ⟨h.constants, fun hd => hd.elim Or.inl (Or.inr ∘ h.defeqs)⟩
-
-private theorem fresh_back {env larger : VEnv} (h : env ≤ larger) {n : Lean.Name}
-    (hn : larger.constants n = none) : env.constants n = none := by
-  cases he : env.constants n with
-  | none => rfl
-  | some ci => have := h.constants he; simp [hn] at this
-
-private theorem added_ne_fresh {env env' : VEnv} {n q : Lean.Name} {ci : VConstant}
-    (h : env.addConst n ci = some env') (hq : env'.constants q = none) : q ≠ n := by
-  intro he
-  subst q
-  have hs := VEnv.addConst_self h
-  simp [hq] at hs
+open GeneratedPackage
 
 private theorem wrapper_fresh {env env' : VEnv} {n : WrapperAdmission.Names}
     (h : WrapperAdmission.add env n = some env') :
     ∀ q ∈ [n.typeName, n.ctorName, n.recName], env.constants q = none := by
-  unfold WrapperAdmission.add at h
-  obtain ⟨e₁, h₁, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₂, h₂, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₃, h₃, h⟩ := Option.bind_eq_some_iff.mp h
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  intro q hq
-  rcases hq with rfl | rfl | rfl
-  · exact addConst_fresh h₁
-  · exact fresh_back (VEnv.addConst_le h₁) (addConst_fresh h₂)
-  · exact fresh_back (VEnv.LE.trans (VEnv.addConst_le h₁) (VEnv.addConst_le h₂))
-      (addConst_fresh h₃)
+  rw [WrapperAdmission.add_eq_package] at h
+  simpa [WrapperAdmission.package] using GeneratedPackage.fresh h
 
 private theorem wrapper_present {env env' : VEnv} {n : WrapperAdmission.Names}
     (h : WrapperAdmission.add env n = some env') :
     ∀ q ∈ [n.typeName, n.ctorName, n.recName], env'.contains q := by
-  unfold WrapperAdmission.add at h
-  obtain ⟨e₁, h₁, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₂, h₂, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₃, h₃, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  intro q hq
-  rcases hq with rfl | rfl | rfl
-  · exact ⟨_, (VEnv.addConst_le h₃).constants
-      ((VEnv.addConst_le h₂).constants (VEnv.addConst_self h₁))⟩
-  · exact ⟨_, (VEnv.addConst_le h₃).constants (VEnv.addConst_self h₂)⟩
-  · exact ⟨WrapperAdmission.recHeader n, by
-      change e₃.constants n.recName = _
-      exact VEnv.addConst_self h₃⟩
+  rw [WrapperAdmission.add_eq_package] at h
+  simpa [WrapperAdmission.package] using GeneratedPackage.present h
 
 private theorem wrapper_unchanged {env env' : VEnv} {n : WrapperAdmission.Names}
     (h : WrapperAdmission.add env n = some env') {q : Lean.Name}
     (hq : q ∉ [n.typeName, n.ctorName, n.recName]) : env'.constants q = env.constants q := by
-  unfold WrapperAdmission.add at h
-  obtain ⟨e₁, h₁, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₂, h₂, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₃, h₃, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hq
-  change e₃.constants q = env.constants q
-  rw [addConst_unchanged h₃ hq.2.2, addConst_unchanged h₂ hq.2.1,
-    addConst_unchanged h₁ hq.1]
+  rw [WrapperAdmission.add_eq_package] at h
+  exact GeneratedPackage.unchanged h (by simpa [WrapperAdmission.package] using hq)
 
 private theorem wrapper_replay {env env' larger : VEnv} {n : WrapperAdmission.Names}
     (h : WrapperAdmission.add env n = some env') (le : env ≤ larger)
     (fresh : ∀ q ∈ [n.typeName, n.ctorName, n.recName], larger.constants q = none) :
     ∃ larger', WrapperAdmission.add larger n = some larger' ∧ env' ≤ larger' := by
-  unfold WrapperAdmission.add at h
-  obtain ⟨e₁, h₁, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₂, h₂, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₃, h₃, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  have hct := added_ne_fresh h₁ (addConst_fresh h₂)
-  have hrc := added_ne_fresh h₂ (addConst_fresh h₃)
-  have hrt := added_ne_fresh h₁ (fresh_back (VEnv.addConst_le h₂) (addConst_fresh h₃))
-  obtain ⟨l₁, ha₁, le₁⟩ := addConst_replay h₁ le (fresh _ (by simp))
-  obtain ⟨l₂, ha₂, le₂⟩ := addConst_replay h₂ le₁ (by
-    rw [addConst_unchanged ha₁ hct]; exact fresh _ (by simp))
-  obtain ⟨l₃, ha₃, le₃⟩ := addConst_replay h₃ le₂ (by
-    rw [addConst_unchanged ha₂ hrc, addConst_unchanged ha₁ hrt]; exact fresh _ (by simp))
-  exact ⟨_, by simp [WrapperAdmission.add, ha₁, ha₂, ha₃], addDefEq_mono le₃ _⟩
+  rw [WrapperAdmission.add_eq_package] at h
+  obtain ⟨larger', added, le'⟩ := GeneratedPackage.replay h le
+    (by simpa [WrapperAdmission.package] using fresh)
+  exact ⟨larger', (WrapperAdmission.add_eq_package larger n).trans added, le'⟩
 
 theorem step_fresh {env env' : VEnv} {d : VDecl} (h : SafeAdmission.Step env d env')
     (regular : Regular d) : ∀ n ∈ introduced d, env.constants n = none := by
@@ -146,6 +65,10 @@ theorem step_fresh {env env' : VEnv} {d : VDecl} (h : SafeAdmission.Step env d e
     subst n
     exact addConst_fresh ha
   | wrapper ha => simpa [introduced, WrapperAdmission.declaration, WrapperAdmission.Names.recName] using wrapper_fresh ha
+  | unary ha =>
+    rw [UnaryInductiveAdmission.add_eq_package] at ha
+    simpa [introduced, UnaryInductiveAdmission.declaration, UnaryInductiveAdmission.package,
+      UnaryInductiveAdmission.Names.recName] using GeneratedPackage.fresh ha
   | checkExample => simp [introduced]
   | admitAxiom | quotient => cases regular
 
@@ -158,6 +81,10 @@ theorem step_present {env env' : VEnv} {d : VDecl} (h : SafeAdmission.Step env d
     subst n
     exact ⟨_, by simpa only [VEnv.addDefEq] using (VEnv.addConst_self ha)⟩
   | wrapper ha => simpa [introduced, WrapperAdmission.declaration, WrapperAdmission.Names.recName] using wrapper_present ha
+  | unary ha =>
+    rw [UnaryInductiveAdmission.add_eq_package] at ha
+    simpa [introduced, UnaryInductiveAdmission.declaration, UnaryInductiveAdmission.package,
+      UnaryInductiveAdmission.Names.recName] using GeneratedPackage.present ha
   | checkExample => simp [introduced]
   | admitAxiom | quotient => cases regular
 
@@ -170,6 +97,11 @@ theorem step_unchanged {env env' : VEnv} {d : VDecl} (h : SafeAdmission.Step env
       (addConst_unchanged ha (by simpa [introduced] using hn))
   | wrapper ha =>
     exact wrapper_unchanged ha (by simpa [introduced, WrapperAdmission.declaration, WrapperAdmission.Names.recName] using hn)
+  | unary ha =>
+    rw [UnaryInductiveAdmission.add_eq_package] at ha
+    exact GeneratedPackage.unchanged ha (by simpa [introduced,
+      UnaryInductiveAdmission.declaration, UnaryInductiveAdmission.package,
+      UnaryInductiveAdmission.Names.recName] using hn)
   | checkExample => rfl
   | admitAxiom | quotient => cases regular
 
@@ -190,6 +122,12 @@ theorem step_replay {env env' larger : VEnv} {d : VDecl} (h : SafeAdmission.Step
     obtain ⟨larger', added, le'⟩ := wrapper_replay ha le
       (by simpa [introduced, WrapperAdmission.declaration, WrapperAdmission.Names.recName] using fresh)
     exact ⟨larger', .wrapper added, le'⟩
+  | unary ha =>
+    rw [UnaryInductiveAdmission.add_eq_package] at ha
+    obtain ⟨larger', added, le'⟩ := GeneratedPackage.replay ha le
+      (by simpa [introduced, UnaryInductiveAdmission.declaration,
+        UnaryInductiveAdmission.package, UnaryInductiveAdmission.Names.recName] using fresh)
+    exact ⟨larger', .unary ((UnaryInductiveAdmission.add_eq_package _ _).trans added), le'⟩
   | checkExample ht hv =>
     obtain ⟨u, ht⟩ := ht
     exact ⟨larger, .checkExample ⟨u, ht.mono le⟩ (hv.mono le), le⟩

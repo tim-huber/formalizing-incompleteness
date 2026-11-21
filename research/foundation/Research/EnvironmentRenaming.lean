@@ -1,4 +1,5 @@
 import Research.ConstantRenaming
+import Research.FinitePermutation
 
 /-! Renaming entire core environments by a permutation of global names. -/
 

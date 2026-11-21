@@ -1,5 +1,5 @@
 import Research.AdmissionCertificates
-import Research.WrapperComputability
+import Research.InductiveAdmissionComputability
 
 /-! Primitive-recursive checking and finite updates for safe declarations. -/
 
@@ -40,16 +40,7 @@ theorem toDefEq_primrec : Primrec VDefVal.toDefEq := by
     Primrec (fun a => (f a).toDefEq) := toDefEq_primrec.comp h
 
 theorem addConstant_primrec : Primrec (fun p : List VObject × Lean.Name × VConstant =>
-    addConstant p.1 p.2.1 p.2.2) := by
-  have hfresh : Primrec (fun p : List VObject × Lean.Name × VConstant =>
-      some (VObject.const p.2.1 p.2.2 :: p.1)) := by primrec
-  have h := Primrec.option_casesOn
-    (FiniteSideConditions.lookupConstant_primrec.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-    hfresh (Primrec₂.const none (β := VConstant))
-  apply h.of_eq
-  intro p
-  unfold addConstant
-  cases lookupConstant p.1 p.2.1 <;> rfl
+    addConstant p.1 p.2.1 p.2.2) := GeneratedPackage.addConstant_primrec
 
 @[local primrec] theorem add_constant {f : α → List VObject} {g : α → Lean.Name}
     {h : α → VConstant} (hf : Primrec f) (hg : Primrec g) (hh : Primrec h) :
@@ -96,7 +87,7 @@ theorem update_primrec : Primrec₂ update := by
   · primrec
   · primrec
   · exact addQuotient_primrec.comp Primrec.fst
-  · exact admitWrapper_primrec
+  · exact InductiveAdmissionChecker.admit_primrec addWrapper_primrec
   · exact Primrec.const none
 
 theorem headerJudgment_primrec : Primrec₂ headerJudgment := by
@@ -147,7 +138,7 @@ theorem check_primrec : Primrec (fun p : (List VObject × Certificate) × VDecl 
   · exact Primrec.and.comp (by primrec) (by primrec)
   · apply PrimrecPred.decide
     primrec
-  · exact Primrec.option_isSome.comp (WrapperAdmission.recognize_primrec.comp Primrec.snd)
+  · exact Primrec.option_isSome.comp (InductiveAdmissionChecker.recognize_primrec.comp Primrec.snd)
   · exact Primrec.const false
 
 end Rules

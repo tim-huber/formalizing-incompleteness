@@ -1,6 +1,4 @@
 [
-  ["defsWithUnderscore", "VibeMath.Research.AdmissionCertificates.instDecidableEqVConstVal_research"],
-  ["defsWithUnderscore", "VibeMath.Research.AdmissionCertificates.instDecidableEqVConstVal_research.decEq"],
   ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVConstant_research"],
   ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVConstant_research.decEq"],
   ["defsWithUnderscore", "VibeMath.Research.CoreSteps.instDecidableEqVDefEq_research"],

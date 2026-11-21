@@ -1,4 +1,5 @@
 import Research.FiniteAdmission
+import Research.DeclarationEquality
 import Research.DeclarationCoding
 import Research.TraceComputability
 
@@ -13,14 +14,12 @@ namespace VibeMath.Research.AdmissionCertificates
 
 open CoreSteps FiniteCertificates FiniteAdmission
 
-deriving instance DecidableEq for VConstVal
-
 instance (ci : VConstVal) : Decidable (DeclarationPolicy.AllowedAxiom ci) :=
   inferInstanceAs (Decidable (ci = DeclarationPolicy.propExtAxiom ∨
     ci = DeclarationPolicy.choiceAxiom ∨ ci = DeclarationPolicy.quotSoundAxiom))
 
 /-- A universe level, followed by numerical trace codes for the declaration's header and body. The
-body code is unused for axioms and quotient admission; wrappers need no trace fields. -/
+body code is unused for axioms and quotient admission; generated inductive schemas need no trace fields. -/
 abbrev Certificate := VLevel × Nat × Nat
 
 /-- The closed judgment asserting that the declaration's type inhabits the supplied universe. -/
@@ -39,25 +38,25 @@ def header (objects : List VObject) (ci : VConstVal) (c : Certificate) : Bool :=
 def body (objects : List VObject) (ci : VDefVal) (c : Certificate) : Bool :=
   TraceCertificates.checkCode objects (bodyJudgment ci) c.2.2
 
-/-- Verify the supported declaration's policy and typing obligations. Only the exact wrapper inductive
-schema is accepted; other inductives and mutual definitions are rejected. -/
+/-- Verify the supported declaration's policy and typing obligations. Only the two proved inductive
+schemas are accepted; other inductives and mutual definitions are rejected. -/
 def check (objects : List VObject) (d : VDecl) (c : Certificate) : Bool :=
   match d with
   | .axiom ci => decide (DeclarationPolicy.AllowedAxiom ci) && header objects ci c
   | .def ci | .opaque ci | .example ci => header objects ci.toVConstVal c && body objects ci c
   | .quot => decide (lookupConstant objects ``Eq = some eqConst)
-  | .induct d => (WrapperAdmission.recognize d).isSome
+  | .induct d => (InductiveAdmissionChecker.recognize d).isSome
   | .mutualDef _ => false
 
 /-- The semantic obligations checked by `check`: permitted axioms with well-typed headers, typed
-definition bodies, quotient readiness, or the exact wrapper shape. Unsupported entries
+definition bodies, quotient readiness, or a supported inductive schema. Unsupported entries
 have false prerequisites. -/
 def Prerequisites (env : VEnv) : VDecl → Prop
   | .axiom ci => DeclarationPolicy.AllowedAxiom ci ∧ ci.toVConstant.WF env
   | .def ci | .opaque ci | .example ci =>
       ci.toVConstant.WF env ∧ env.HasType ci.uvars [] ci.value ci.type
   | .quot => env.QuotReady
-  | .induct d => ∃ n, d = WrapperAdmission.declaration n
+  | .induct d => ∃ s, d = InductiveAdmissionChecker.declaration s
   | .mutualDef _ => False
 
 theorem header_correct (objects : List VObject) (ci : VConstVal) :
@@ -100,9 +99,9 @@ theorem check_correct (objects : List VObject) (d : VDecl) :
     constructor
     · intro h
       obtain ⟨n, hn⟩ := Option.isSome_iff_exists.mp h
-      exact ⟨n, WrapperAdmission.recognize_sound hn⟩
+      exact ⟨n, InductiveAdmissionChecker.recognize_sound hn⟩
     · rintro ⟨n, rfl⟩
-      simp [WrapperAdmission.recognize_declaration]
+      simp [InductiveAdmissionChecker.recognize_declaration]
   | mutualDef ds => simp [check, Prerequisites]
 
 theorem step_sound {objects objects' : List VObject} {d : VDecl} {c : Certificate}
@@ -125,12 +124,20 @@ theorem step_sound {objects objects' : List VObject} {d : VDecl} {c : Certificat
   | quot =>
     exact .quotient hp (by rw [← addQuotient_correct, show addQuotient objects = some objects' from hu]; rfl)
   | induct d =>
-    obtain ⟨n, rfl⟩ := hp
-    apply SafeAdmission.Step.wrapper
-    have hu' : WrapperAdmission.addFinite objects n = some objects' := by
-      simpa [update, WrapperAdmission.admit, WrapperAdmission.recognize_declaration] using hu
-    rw [← WrapperAdmission.addFinite_correct, hu']
-    rfl
+    obtain ⟨s, rfl⟩ := hp
+    have hu' : InductiveAdmissionChecker.addFinite objects s = some objects' := by
+      simpa [update] using hu
+    cases s with
+    | inl n =>
+      apply SafeAdmission.Step.wrapper
+      rw [← WrapperAdmission.addFinite_correct, show WrapperAdmission.addFinite objects n =
+        some objects' from hu']
+      rfl
+    | inr n =>
+      apply SafeAdmission.Step.unary
+      rw [← UnaryInductiveAdmission.addFinite_correct, show UnaryInductiveAdmission.addFinite objects n =
+        some objects' from hu']
+      rfl
   | mutualDef ds => exact False.elim hp
 
 theorem step_complete {objects : List VObject} {d : VDecl} {env' : VEnv}
@@ -144,7 +151,8 @@ theorem step_complete {objects : List VObject} {d : VDecl} {env' : VEnv}
     | admitOpaque ht hv _ => exact ⟨ht, hv⟩
     | checkExample ht hv => exact ⟨ht, hv⟩
     | quotient hq _ => exact hq
-    | wrapper _ => exact ⟨_, rfl⟩
+    | @wrapper _ n _ => exact ⟨.inl n, rfl⟩
+    | @unary _ n _ => exact ⟨.inr n, rfl⟩
   obtain ⟨c, hc⟩ := (check_correct objects d).mpr hp
   obtain ⟨os, hu, he⟩ := realize_step h
   exact ⟨c, os, hc, hu, he⟩

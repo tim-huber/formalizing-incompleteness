@@ -1,4 +1,6 @@
 import Research.WrapperRenaming
+import Research.UnaryInductiveRenaming
+import Research.SafeAdmission
 
 /-!
 The completed safe declaration rules are invariant under permutations fixing
@@ -49,6 +51,10 @@ def RespectsRecursors : VDecl → Prop
 @[simp] theorem wrapper_declaration (n : WrapperAdmission.Names) :
     declaration ρ (.induct (WrapperAdmission.declaration n)) =
       .induct (WrapperAdmission.declaration (n.rename ρ)) := rfl
+
+@[simp] theorem unary_declaration (n : UnaryInductiveAdmission.Names) :
+    declaration ρ (.induct (UnaryInductiveAdmission.declaration n)) =
+      .induct (UnaryInductiveAdmission.declaration (n.rename ρ)) := rfl
 
 /-- Every name that has to retain its privileged meaning under admission. -/
 def protectedNames : List Lean.Name :=
@@ -158,6 +164,12 @@ theorem step (hf : FixesPolicy ρ) {env env' : VEnv} {d : VDecl}
     apply WrapperAdmission.rename_add ρ _ _ ha
     simpa [RespectsRecursors, WrapperAdmission.declaration,
       WrapperAdmission.Names.recName, WrapperAdmission.Names.rename] using hr
+  | unary ha =>
+    rw [unary_declaration]
+    apply SafeAdmission.Step.unary
+    apply UnaryInductiveAdmission.rename_add ρ _ _ ha
+    simpa [RespectsRecursors, UnaryInductiveAdmission.declaration,
+      UnaryInductiveAdmission.Names.recName, UnaryInductiveAdmission.Names.rename] using hr
 
 theorem history (hf : FixesPolicy ρ) {env env' : VEnv} {ds : List VDecl}
     (h : SafeAdmission.History env ds env')

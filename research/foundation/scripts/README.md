@@ -14,14 +14,13 @@ configured `--no-build` argument requires an existing build; run
 ## Compiler-generated naming exceptions
 
 There is no missing-documentation or theorem-shape backlog in `nolints.json`.
-Its 16 entries concern eight standard `deriving instance` commands and their
+Its 14 entries concern seven standard `deriving instance` commands and their
 generated helper definitions:
 
 | Module | Derived instances | Names covered |
 | --- | --- | ---: |
 | `CoreSteps` | `DecidableEq` for `VLevel`, `VExpr`, `VConstant`, `VDefEq` | 8 |
 | `FiniteCertificates` | `DecidableEq` for `VObject` | 2 |
-| `AdmissionCertificates` | `DecidableEq` for `VConstVal` | 2 |
 | `NativeDeclarationData` | `ToExpr` for `VConstVal`, `VDefVal` | 4 |
 
 Lean 4.35's instance-name generator appends `_research` when the instance's types
@@ -29,7 +28,8 @@ come from another project. Mathlib's `defsWithUnderscore` linter then flags both
 that name and its generated `decEq` or `toExpr` helper. The deriving syntax does
 not accept an explicit instance name. These exceptions retain standard structural
 equality and quotation implementations; they are not exceptions for handwritten
-API names. Handwritten instances now have explicit names.
+API names. Handwritten instances now have explicit names. Declaration equality
+uses the existing lossless record encodings, removing two earlier exceptions.
 
 The exact compiler rule is `Lean.Elab.NameGen.mkBaseNameWithSuffix` in the pinned
 toolchain's `Lean/Elab/DeclNameGen.lean`. Check this behavior again when upgrading

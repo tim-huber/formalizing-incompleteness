@@ -1,13 +1,14 @@
 import Research.DeclarationPolicy
 import Research.QuotientAdmission
 import Research.WrapperAdmission
+import Research.UnaryInductiveAdmission
 
 /-!
 Safe declaration admission in the formal core. Definitions and
 opaque declarations must have checked bodies in the previous environment;
 only the three exact standard classical axioms are permitted. Quotient admission
-uses the completed core specification. The exact nonrecursive wrapper schema has
-a proved generator. Other inductive declarations are not supplied by an oracle
+uses the completed core specification. The exact nonrecursive wrapper and recursive unary schemas have
+proved generators. Other inductive declarations are not supplied by an oracle
 or the unfinished upstream definitions.
 -/
 
@@ -15,7 +16,7 @@ open Lean4Lean
 
 namespace VibeMath.Research.SafeAdmission
 
-/-- The completed declaration rules, including the restricted wrapper schema. -/
+/-- The completed declaration rules, including the two restricted inductive schemas. -/
 inductive Step : VEnv → VDecl → VEnv → Prop where
   | admitAxiom {env env' : VEnv} {ci : VConstVal} :
     DeclarationPolicy.AllowedAxiom ci → ci.toVConstant.WF env →
@@ -36,11 +37,15 @@ inductive Step : VEnv → VDecl → VEnv → Prop where
     WrapperAdmission.add env n = some env' →
     Step env (.induct (WrapperAdmission.declaration n)) env'
 
+  | unary {env env' : VEnv} {n : UnaryInductiveAdmission.Names} :
+    UnaryInductiveAdmission.add env n = some env' →
+    Step env (.induct (UnaryInductiveAdmission.declaration n)) env'
+
 theorem Step.allowed {env env' : VEnv} {d : VDecl} (h : Step env d env') :
     DeclarationPolicy.Allowed d := by
   cases h with
   | admitAxiom ha _ _ => exact ha
-  | definition | admitOpaque | checkExample | quotient | wrapper => trivial
+  | definition | admitOpaque | checkExample | quotient | wrapper | unary => trivial
 
 theorem Step.monotone {env env' : VEnv} {d : VDecl} (h : Step env d env') : env ≤ env' := by
   cases h with
@@ -50,6 +55,7 @@ theorem Step.monotone {env env' : VEnv} {d : VDecl} (h : Step env d env') : env 
   | checkExample => exact .rfl
   | quotient _ h => exact QuotientAdmission.monotone h
   | wrapper h => exact WrapperAdmission.monotone h
+  | unary h => exact UnaryInductiveAdmission.monotone h
 
 theorem Step.ordered {env env' : VEnv} {d : VDecl} (h : Step env d env')
     (ordered : env.Ordered) : env'.Ordered := by
@@ -65,6 +71,7 @@ theorem Step.ordered {env env' : VEnv} {d : VDecl} (h : Step env d env')
   | checkExample => exact ordered
   | quotient ready added => exact QuotientAdmission.ordered ordered ready added
   | wrapper added => exact WrapperAdmission.ordered _ ordered added
+  | unary added => exact UnaryInductiveAdmission.ordered _ ordered added
 
 /-- Histories are chronological: the head declaration is checked first. -/
 inductive History : VEnv → List VDecl → VEnv → Prop where

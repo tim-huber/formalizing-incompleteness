@@ -48,8 +48,8 @@ general theorem can still require substantial work to instantiate.
 | Establish effective enumeration | [Computable numerical certificates](research/foundation/Research/ArithmeticCertificateInstance.lean) capture all arithmetic proofs in a finite core environment. | Both soundness and completeness are proved; certificates lose no derivations. |
 | Complete a concrete application | [Conditional incompleteness of a fixed Lean4Lean core](research/foundation/Research/ArithmeticAxiomCore.lean) with explicit arithmetic axioms. | Every construction is supplied; consistency is the sole remaining hypothesis. |
 | Extend the argument beyond one environment | [Conditional incompleteness over supported declaration histories](research/foundation/Research/ExtensionBridge.lean). | Covers the implemented admission rules, with explicit initial-interface, arithmetic, and consistency assumptions. |
-| Generate a restricted inductive package | [One-field wrapper admission](research/foundation/Research/WrapperAdmissionChecker.lean) recognizes a declaration schema and generates its headers and dependent recursor equation. | Integrated into checked histories, effective enumeration, renaming, and replay; recursive and indexed inductives remain open. |
-| Complete an extensible application | [Conditional incompleteness across all supported histories](research/foundation/Research/ArithmeticAxiomExtensions.lean) starting from the fixed arithmetic core. | Consistency of the entire extension system is the sole hypothesis, including histories that introduce wrappers and use them in later definitions. |
+| Generate restricted inductive packages | [Polymorphic wrappers](research/foundation/Research/WrapperAdmissionChecker.lean) and [recursive unary types](research/foundation/Research/UnaryInductiveChecker.lean), with generated dependent recursors and computation equations. | Integrated into histories, effective enumeration, renaming, and replay; general, indexed, and mutual inductives remain open. |
+| Complete an extensible application | [Conditional incompleteness across all supported histories](research/foundation/Research/ArithmeticAxiomExtensions.lean) starting from the fixed arithmetic core. | Consistency of the entire extension system is the sole hypothesis, including histories that introduce either supported inductive schema and use it in later definitions. |
 
 The concrete case study returns a **well-typed arithmetic proposition** with no
 proof of either it or its negation in the specified system. Its eighteen added
@@ -61,7 +61,9 @@ defines its boundaries.
 The extension result quantifies over **every finite permitted declaration history**.
 Its consistency assumption covers that whole growing system; consistency of the
 starting environment alone is not enough. A [checked example](research/foundation/Research/WrapperHistoryChecks.lean)
-introduces a wrapper and then defines a value containing a natural number.
+introduces a wrapper and then defines a value containing a natural number. A
+[recursive example](research/foundation/Research/UnaryInductiveHistoryChecks.lean)
+introduces a fresh unary datatype and then uses its recursor in a checked definition.
 
 ## Open work
 

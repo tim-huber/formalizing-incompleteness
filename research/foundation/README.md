@@ -11,7 +11,7 @@ The general [transfer theorem](Research/Transfer.lean) is checked, as are the
 [PA application](Research/Published.lean) and the fixed-core application below.
 The [extension-history framework](Research/ExtensionBridge.lean) now also has a
 [concrete application](Research/ArithmeticAxiomExtensions.lean) to that same base,
-including the supported wrapper inductives. Applying this infrastructure to a
+including the supported wrapper and recursive unary inductives. Applying this infrastructure to a
 full specification of standard Lean remains open research.
 
 ## Completed concrete milestone
@@ -48,18 +48,26 @@ well-typed arithmetic sentence unprovable and irrefutable across **all** those
 histories. Its only argument is consistency of the entire extension system.
 That assumption is not replaced by consistency of the initial environment.
 
-The new inductive branch accepts precisely a nonrecursive wrapper
-`Wrap (A : Sort u) : Sort (max 1 u)`, with constructor `mk : A → Wrap A`.
-The generator supplies all headers and the dependent recursor equation.
-Recognition and finite updates are proved primitive recursive; the history
-checker remains sound and complete. To combine histories, a shared fresh
-namespace prefix moves related names together, including `Wrap.rec`, while
-fixing the initial interface. Checked replay then constructs a common history.
+The inductive branch accepts two exact schemas:
+
+- A polymorphic wrapper `Wrap (A : Sort u) : Sort (max 1 u)` with constructor
+  `mk : A → Wrap A`.
+- A recursive unary type `T : Type` with constructors `zero : T` and
+  `succ : T → T`.
+
+The generators supply every header and dependent recursor equation. Exact
+recognition and finite updates are proved primitive recursive; the history
+checker remains sound and complete. A shared namespace prefix moves related
+names together, including each generated `.rec` name, while fixing the initial
+interface. Checked replay constructs a common history.
 
 [`WrapperHistoryChecks`](Research/WrapperHistoryChecks.lean) introduces a wrapper
-over the concrete arithmetic base and then admits a definition storing `Nat.zero`.
-It also checks acceptance of the inductive history entry and rejection of a
-repeated installation. General recursive, indexed, and mutual inductives remain
+and then defines a value storing `Nat.zero`.
+[`UnaryInductiveHistoryChecks`](Research/UnaryInductiveHistoryChecks.lean)
+introduces a recursive type and then checks a definition using its recursor.
+Both start from the concrete arithmetic base and have numerical certificates.
+Checks reject repeated installation, internal name collisions, and malformed
+recursive declarations. General recursive, indexed, and mutual inductives remain
 outside the implemented admission relation.
 
 ## Follow the construction
@@ -124,18 +132,17 @@ inductive admission and the full standard arithmetic environment remain
 unfinished. The fixed-core theorem is a completed test of the approach; those
 remaining tasks are part of extending its reach.
 
-A first reusable inductive schema is now checked:
-[`WrapperAdmission`](Research/WrapperAdmission.lean) generates the package for
-`Wrap (A : Sort u) : Sort (max 1 u)` with constructor `mk : A → Wrap A`.
-The names are inputs; the headers and dependent computation equation are
-constructed by the implementation. The [executable checker](Research/WrapperAdmissionChecker.lean)
-recognizes exactly that schema and rejects occupied names. Its soundness theorem
-preserves ordering and prior environment observations. Native integration checks
-compare the generated package with a Lean declaration and kernel-check the equation.
-This is a bounded step toward general admission: it does not yet support recursion,
-indices, or multiple constructors. Integration with histories, enumeration, renaming,
-and replay is complete for this exact schema.
-Ordering and well-typed equations alone do not establish consistency.
+The two checked schemas share the [`GeneratedPackage`](Research/GeneratedPackage.lean)
+infrastructure: insertion, freshness, monotonicity, replay, finite realization,
+primitive recursiveness, and permutation transport. This infrastructure does not
+admit arbitrary packages: each supported schema still needs its own generator,
+exact recognizer, and typing proof. The recursive unary schema specializes
+exactly to the earlier concrete Nat package. Native checks compare generated
+headers, metadata, and both complete equations with Lean's output.
+
+This remains a bounded step toward general admission. Ordering and well-typed
+equations alone do not establish consistency, and finite native comparisons do
+not establish a general correspondence theorem.
 
 The [technical reference](docs/reference.md) preserves the full module inventory,
 induction construction, transfer argument, upstream specification gaps, and

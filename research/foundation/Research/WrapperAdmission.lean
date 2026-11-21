@@ -1,4 +1,5 @@
-import Lean4Lean.Theory.Typing.Meta
+import Research.GeneratedTyping
+import Research.GeneratedPackage
 import Lean4Lean.Theory.VDecl
 
 /-!
@@ -87,6 +88,11 @@ def declaration (n : Names) : VInductDecl :=
     { name := n.typeName, uvars := 1, type := typeHeader.type, ctors := [
       { name := n.ctorName, uvars := 1, type := (ctorHeader n).type }] }] }
 
+/-- The generated wrapper package in dependency order. -/
+def package (n : Names) : GeneratedPackage.Package :=
+  ⟨[(n.typeName, typeHeader), (n.ctorName, ctorHeader n), (n.recName, recHeader n)],
+    [equation n]⟩
+
 /-- Add the three generated headers and then the computation equation. Occupied
 names cause failure, including collisions within the generated package. -/
 def add (env : VEnv) (n : Names) : Option VEnv := do
@@ -95,44 +101,27 @@ def add (env : VEnv) (n : Names) : Option VEnv := do
   let env ← env.addConst n.recName (recHeader n)
   return env.addDefEq (equation n)
 
-/-- Prove generated typing judgments by the primitive rules. Unlike upstream
-`type_tac`, reduce universe side conditions before checking their decisions, so
-symbolic declaration names do not obstruct closed arithmetic checks. -/
-syntax (name := wrapperType) "wrapper_type" : tactic
-macro_rules | `(tactic| wrapper_type) => `(tactic|
-  first
-  | refine VEnv.HasType.forallE (u := ?_) (v := ?_) ?_ ?_ <;>
-      [skip; skip; wrapper_type; wrapper_type]
-  | refine VEnv.HasType.sort ?_; exact of_decide_eq_true rfl
-  | refine VEnv.HasType.bvar ?_; lookup_tac
-  | refine VEnv.HasType.app' (A := ?_) (B := ?_) ?_ ?_ ?_ <;>
-      [skip; skip; wrapper_type; wrapper_type; exact rfl]
-  | refine VEnv.HasType.const' (ci := ?_) ?_ ?_ ?_ ?_ <;>
-      [skip; assumption; exact of_decide_eq_true rfl; exact of_decide_eq_true rfl; exact rfl]
-  | refine VEnv.HasType.lam (u := ?_) ?_ ?_ <;> [skip; wrapper_type; wrapper_type])
+/-- The existing wrapper operation agrees with the common package insertion API. -/
+theorem add_eq_package (env : VEnv) (n : Names) :
+    add env n = GeneratedPackage.add env (package n) := by
+  simp [add, package, GeneratedPackage.add, GeneratedPackage.addHeaders,
+    GeneratedPackage.addEquations, Option.map_eq_bind, Function.comp_def, Option.bind_assoc]
 
 /-- Every generated header and both sides of the equation are well typed. No
 caller-supplied typing or recursor-soundness premise is required. -/
 theorem ordered {env env' : VEnv} (n : Names) (henv : env.Ordered) :
     add env n = some env' → env'.Ordered := by
   refine VEnv.with_addConst (cis := []) (hcis := ⟨⟩) henv
-    (fun _ => ⟨_, by wrapper_type⟩) fun henv => ?_
+    (fun _ => ⟨_, by generated_type⟩) fun henv => ?_
   refine VEnv.with_addConst henv
-    (fun ⟨carrier, _⟩ => ⟨_, by wrapper_type⟩) fun henv => ?_
+    (fun ⟨carrier, _⟩ => ⟨_, by generated_type⟩) fun henv => ?_
   refine VEnv.with_addConst henv
-    (fun ⟨ctor, carrier, _⟩ => ⟨_, by wrapper_type⟩) fun henv => ?_
+    (fun ⟨ctor, carrier, _⟩ => ⟨_, by generated_type⟩) fun henv => ?_
   rintro ⟨recursor, ctor, carrier, _⟩ ⟨⟩
-  exact .defeq henv ⟨by wrapper_type, by wrapper_type⟩
+  exact .defeq henv ⟨by generated_type, by generated_type⟩
 
 /-- Successful admission retains every original constant and equation. -/
 theorem monotone {env env' : VEnv} {n : Names} (h : add env n = some env') : env ≤ env' := by
-  unfold add at h
-  obtain ⟨e₁, h₁, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₂, h₂, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨e₃, h₃, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  exact VEnv.LE.trans (VEnv.addConst_le h₁)
-    (VEnv.LE.trans (VEnv.addConst_le h₂)
-      (VEnv.LE.trans (VEnv.addConst_le h₃) VEnv.addDefEq_le))
+  exact GeneratedPackage.monotone ((add_eq_package env n).symm ▸ h)
 
 end VibeMath.Research.WrapperAdmission
