@@ -115,8 +115,10 @@ import Research.NatArithmeticHistory
 import Research.NatBelowDefinition
 import Research.NatBelowInstances
 import Research.NatBelowReduction
+import Research.NatBrecOnChecks
 import Research.NatBrecOnDefinition
 import Research.NatBrecOnGo
+import Research.NatBrecOnReduction
 import Research.NatLeAdmission
 import Research.NatLeAdmissionChecks
 import Research.NatLeInduction

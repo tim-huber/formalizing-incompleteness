@@ -87,4 +87,23 @@ theorem first_constant_typed {env : VEnv} {U : Nat} {Γ : List VExpr} {u v : VLe
       VExpr.instVar, VExpr.inst_liftN_lo, VExpr.lift] using VEnv.HasType.app (VEnv.HasType.app hc hA) hB
   simpa [firstCall, VExpr.inst_lift] using VEnv.HasType.app hab hp
 
+/-- Congruence of first projection when the second component type and pair change
+by proved core conversion. The first component type stays fixed. -/
+theorem first_congr {env : VEnv} {U : Nat} {Γ : List VExpr}
+    {u v : VLevel} {A B B' p p' : VExpr}
+    (lookup : env.constants ``PProd.fst = some ProductDefinitions.fst.toVConstant)
+    (hu : u.WF U) (hv : v.WF U)
+    (hA : env.HasType U Γ A (.sort u)) (hB : env.IsDefEq U Γ B B' (.sort v))
+    (hp : env.IsDefEq U Γ p p' (product u v A B)) :
+    env.IsDefEq U Γ (firstCall u v A B p) (firstCall u v A B' p') A := by
+  have hc : env.HasType U Γ (.const ``PProd.fst [u, v]) (ProductDefinitions.fst.type.instL [u, v]) :=
+    VEnv.HasType.const lookup (by simpa using And.intro hu hv) rfl
+  have hab : env.IsDefEq U Γ (.app (.app (.const ``PProd.fst [u, v]) A) B)
+      (.app (.app (.const ``PProd.fst [u, v]) A) B')
+      (.forallE (product u v A B) A.lift) := by
+    simpa [ProductDefinitions.fst, product, VExpr.instL, VLevel.inst, VExpr.inst,
+      VExpr.instVar, VExpr.inst_liftN_lo, VExpr.lift] using
+      VEnv.IsDefEq.appDF (VEnv.HasType.app hc hA) hB
+  simpa [firstCall, VExpr.inst_lift] using VEnv.IsDefEq.appDF hab hp
+
 end VibeMath.Research.ProductProjectionTyping

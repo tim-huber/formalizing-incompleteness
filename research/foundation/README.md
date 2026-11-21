@@ -152,6 +152,8 @@ axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`,
 irreflexivity uses predecessor cancellation and a zero discriminator whose computation
 is proved from the recursor equations. All order-only axioms are covered. Eleven
 base witnesses and the successor-as-addition-by-one bridge remain to be supplied.
+The native course-of-values recursor now has both computation equations derived
+inside the model, providing the next building block for addition and multiplication.
 
 The [technical reference](docs/reference.md) preserves the full module inventory,
 induction construction, transfer argument, upstream specification gaps, and

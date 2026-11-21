@@ -114,14 +114,16 @@ private theorem pair_typed {Γ : List VExpr} {A B a b : VExpr}
     simpa [product, VExpr.inst, VExpr.inst_liftN_lo, VExpr.inst_lift, VExpr.lift] using VEnv.HasType.app hab ha
   simpa [pair, product, VExpr.inst, VExpr.inst_lift] using VEnv.HasType.app ha' hb
 
-private theorem function_apply {Γ : List VExpr} {m f n : VExpr}
+/-- Apply the recursion function to an index, retaining its history argument. -/
+theorem function_apply {Γ : List VExpr} {m f n : VExpr}
     (hf : env.HasType 1 Γ f (functionType m)) (hn : env.HasType 1 Γ n number) :
     env.HasType 1 Γ (.app f n) (.forallE (application m n) (VExpr.app m n).lift) := by
   have h := VEnv.HasType.app hf hn
   simpa [functionType, application, number, VExpr.inst, VExpr.inst_lift,
     VExpr.inst_liftN_lo, VExpr.lift, VExpr.liftN] using h
 
-private theorem function_eval {Γ : List VExpr} {m f n h : VExpr}
+/-- Apply the recursion function to a well-typed index and its history. -/
+theorem function_eval {Γ : List VExpr} {m f n h : VExpr}
     (hf : env.HasType 1 Γ f (functionType m)) (hn : env.HasType 1 Γ n number)
     (hh : env.HasType 1 Γ h (application m n)) :
     env.HasType 1 Γ (.app (.app f n) h) (.app m n) := by
@@ -156,6 +158,25 @@ theorem step_typed {Γ : List VExpr} {m f n ih : VExpr}
   have hp := pair_typed mkLookup (VEnv.HasType.app hm hsn) (result_typed pprod belowLookup hm hn) hv hih
   exact BetaTyping.convert hp (NatBelowReduction.product_congr_right pprod (VEnv.HasType.app hm hsn) hsucc.symm)
 
+include nat zeroLookup succLookup recLookup punit pprod mkLookup belowLookup in
+/-- The checked primitive-recursion step, including the motive beta conversions. -/
+theorem rec_step_typed (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)
+    (succEquation : env.defeqs NatAdmission.succEquation) :
+    env.HasType 1 context stepValue (NatRecursorReduction.stepType (recMotive (.bvar 2))) := by
+  have hctx : OnCtx context (env.IsType 1) :=
+    ⟨⟨⟨trivial, _, by type_tac⟩, _, by type_tac⟩, _, by type_tac⟩
+  have hs : env.HasType 1 context stepValue normalStep := by
+    refine VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac) ?_)
+    exact step_typed nat zeroLookup succLookup recLookup punit pprod mkLookup belowLookup
+      ordered ⟨⟨hctx, _, by type_tac⟩, _, by type_tac⟩ equation succEquation
+      (by type_tac) (by type_tac) (by type_tac) (by type_tac)
+  have hstepEq : env.IsDefEq 1 context normalStep (NatRecursorReduction.stepType (recMotive (.bvar 2)))
+      (.sort (.imax (.succ .zero) (.imax level level))) := by
+    refine VEnv.IsDefEq.forallEDF (by type_tac) ?_
+    refine VEnv.IsDefEq.forallEDF (motive_beta pprod belowLookup ordered (by type_tac) (by type_tac)).symm ?_
+    exact (motive_beta pprod belowLookup ordered (by type_tac) (by type_tac)).symm
+  exact BetaTyping.convert hs hstepEq
+
 include nat zeroLookup succLookup recLookup punit unitLookup pprod mkLookup belowLookup in
 theorem computation_body (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)
     (zeroEquation : env.defeqs NatAdmission.zeroEquation) (succEquation : env.defeqs NatAdmission.succEquation) :
@@ -170,17 +191,8 @@ theorem computation_body (ordered : env.Ordered) (equation : env.defeqs below.to
   have hz := zero_typed nat zeroLookup succLookup recLookup punit unitLookup pprod mkLookup
     ordered hctx equation zeroEquation hm hf
   have hz' := BetaTyping.convert hz (motive_beta pprod belowLookup ordered hm (by type_tac)).symm
-  have hs : env.HasType 1 context stepValue normalStep := by
-    refine VEnv.HasType.lam (by type_tac) (VEnv.HasType.lam (by type_tac) ?_)
-    exact step_typed nat zeroLookup succLookup recLookup punit pprod mkLookup belowLookup
-      ordered ⟨⟨hctx, _, by type_tac⟩, _, by type_tac⟩ equation succEquation
-      (by type_tac) (by type_tac) (by type_tac) (by type_tac)
-  have hstepEq : env.IsDefEq 1 context normalStep (NatRecursorReduction.stepType (recMotive (.bvar 2)))
-      (.sort (.imax (.succ .zero) (.imax level level))) := by
-    refine VEnv.IsDefEq.forallEDF (by type_tac) ?_
-    refine VEnv.IsDefEq.forallEDF (motive_beta pprod belowLookup ordered (by type_tac) (by type_tac)).symm ?_
-    exact (motive_beta pprod belowLookup ordered (by type_tac) (by type_tac)).symm
-  have hs' := BetaTyping.convert hs hstepEq
+  have hs' := rec_step_typed nat zeroLookup succLookup recLookup punit pprod mkLookup belowLookup
+    ordered equation succEquation
   have hrec := VEnv.HasType.app (VEnv.HasType.app (VEnv.HasType.app
     (VEnv.HasType.app (VEnv.HasType.const recLookup (ls := [level]) (by decide) rfl) hmot) hz') hs') ht
   have hfinal := BetaTyping.convert hrec (motive_beta pprod belowLookup ordered hm ht)
