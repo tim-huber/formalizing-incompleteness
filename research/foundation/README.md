@@ -144,21 +144,25 @@ This remains a bounded step toward general admission. Ordering and well-typed
 equations alone do not establish consistency, and finite native comparisons do
 not establish a general correspondence theorem.
 
-The arithmetic branch has now constructed nine of the seventeen PA-minus
+The arithmetic branch has now constructed eleven of the seventeen PA-minus
 witnesses inside the modeled environment, without the extra object-arithmetic
 axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`,
 [`ltTri`](Research/ArithmeticTrichotomy.lean),
 [`ltIrrefl`](Research/ArithmeticIrreflexivity.lean),
-[`addZero`](Research/ArithmeticAdditionZero.lean), plus
-[`addAssoc` and `addComm`](Research/ArithmeticAdditionLaws.lean). Trichotomy uses nested induction;
+[`addZero`](Research/ArithmeticAdditionZero.lean),
+[`addAssoc` and `addComm`](Research/ArithmeticAdditionLaws.lean),
+[`addLtAdd`](Research/ArithmeticAdditionOrder.lean), and
+[`addEqOfLt`](Research/ArithmeticAdditionExistence.lean). Trichotomy uses nested induction;
 irreflexivity uses predecessor cancellation and a zero discriminator whose computation
 is proved from the recursor equations. Both addition computation equations are derived from the actual
 compiled wrapper and worker. The successor equation has a
 [checked opaque equality proof](Research/ArithmeticAdditionRecursion.lean) for reuse
 in arithmetic induction proofs. Associativity and commutativity follow by checked induction using those equations
 and equality transport. The [successor-as-addition-by-one bridge](Research/ArithmeticAdditionOne.lean)
-is also proved and admitted under the interface's required name. All order-only
-axioms are covered; eight base witnesses remain.
+is also proved and admitted under the interface's required name. Addition preserves
+strict order by induction; bounded differences are constructed by order induction
+with explicit existential elimination. All order-only and addition axioms are
+covered; the six multiplication witnesses remain.
 The native course-of-values and case-analysis wrappers now have both computation
 equations derived inside the model and available at arbitrary universes, providing
 the next building blocks for addition and multiplication.

@@ -2,8 +2,9 @@ import Research.NatAddWorker
 import Research.NatMatcherReduction
 import Research.NatBrecOnInstances
 
-/-! The native addition worker at zero returns its other operand. All unfolding
-and matching steps are derived inside the core, including history conversions. -/
+/-! The native addition worker returns its other operand at zero and increments
+the previous result at a successor. All unfolding and matching steps are derived
+inside the core, including history conversions. -/
 
 open Lean4Lean
 

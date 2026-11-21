@@ -5,14 +5,17 @@ import Research.AdmissionChecks
 import Research.AdmissionComputability
 import Research.AdmissionHistory
 import Research.AdmissionRenaming
+import Research.ArithmeticAdditionExistence
 import Research.ArithmeticAdditionLaws
 import Research.ArithmeticAdditionOne
+import Research.ArithmeticAdditionOrder
 import Research.ArithmeticAdditionRecursion
 import Research.ArithmeticAdditionZero
 import Research.ArithmeticAxiomCore
 import Research.ArithmeticAxiomCoreChecks
 import Research.ArithmeticAxiomExtensions
 import Research.ArithmeticCertificateInstance
+import Research.ArithmeticDifference
 import Research.ArithmeticInterface
 import Research.ArithmeticIrreflexivity
 import Research.ArithmeticOrderBase

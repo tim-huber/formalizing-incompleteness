@@ -242,6 +242,8 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [NatArithmeticHistoryReduction.lean](../Research/NatArithmeticHistoryReduction.lean) | Identify the compiled worker's history projection with the preceding course-of-values call, including its expanded history type and universe conversion. |
 | [ArithmeticAdditionRecursion.lean](../Research/ArithmeticAdditionRecursion.lean), [NatAddChecks.lean](../Research/NatAddChecks.lean) | Admit a checked opaque successor equality for reuse in arithmetic proofs; independently compare both complete computation equations with the native kernel. |
 | [EqualityCombinators.lean](../Research/EqualityCombinators.lean), [ArithmeticAdditionLaws.lean](../Research/ArithmeticAdditionLaws.lean) | Derive symmetry and transitivity from equality transport; use checked natural induction to supply addAssoc and addComm, preserving all earlier witnesses. |
+| [ArithmeticAdditionOrder.lean](../Research/ArithmeticAdditionOrder.lean) | Derive strict-order preservation by addition and normalize its implication to supply addLtAdd. |
+| [ArithmeticDifference.lean](../Research/ArithmeticDifference.lean), [ArithmeticAdditionExistence.lean](../Research/ArithmeticAdditionExistence.lean) | Construct a bounded additive difference by order induction, checking existential elimination with the native eta-expanded predicate; supply addEqOfLt at its exact translated type. |
 | [ArithmeticAdditionOne.lean](../Research/ArithmeticAdditionOne.lean) | Admit the successor/addition bridge with a checked proof under the interface's required Nat.add_one name. |
 | [ArithmeticAdditionZero.lean](../Research/ArithmeticAdditionZero.lean) | Body-check the reflexivity proof using the derived computation, supply addZero at the exact translated type, and preserve the earlier six witnesses. |
 | [NatAddMatcher.lean](../Research/NatAddMatcher.lean) | Check and admit Nat.add.match_1, the actual compiled pattern-matching helper in the pinned Lean version. Its admission is followed by the checked recursive worker and final addition definition. |
@@ -452,8 +454,9 @@ target proof. Untypable expressions cannot serve as the witness.
    `ArithmeticTransitivity.ltTrans`, `ArithmeticPositiveOne.oneLeOfZeroLt`, and
    `ArithmeticTrichotomy.ltTri`, `ArithmeticIrreflexivity.ltIrrefl`, and
    `ArithmeticAdditionZero.addZero`, `ArithmeticAdditionLaws.addAssoc`, and
-   `ArithmeticAdditionLaws.addComm` supply nine actual object-theory witnesses,
-   leaving eight involving addition or multiplication.
+   `ArithmeticAdditionLaws.addComm`, `ArithmeticAdditionOrder.addLtAdd`, and
+   `ArithmeticAdditionExistence.addEqOfLt` supply eleven actual object-theory witnesses,
+   leaving the six multiplication axioms.
    `ArithmeticAdditionOne` supplies the checked `Nat.add_one` bridge.
    Native kernel checks of all translations remain separate evidence.
    `ArithmeticStrength.isigma_one` then supplies
@@ -463,7 +466,7 @@ For a fixed core environment, `independent_arithmetic_of_obligations` completes
 the argument once its obligations are supplied. `ExtensionBridge.independent_of_finite_base`
 now also completes it for all histories of the supported rules, given its explicit
 initial-interface facts and arithmetic witnesses. The initial-interface record
-is now constructed for ClassicalBase.objects. Eight arithmetic witnesses still need construction, and the admission relation must
+is now constructed for ClassicalBase.objects. Six multiplication witnesses still need construction, and the admission relation must
 cover full Lean inductives. The intended final theorem retains target consistency as its
 sole mathematical assumption; it does not establish that consistency internally.
 
