@@ -238,6 +238,9 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [NatBrecOnInstances.lean](../Research/NatBrecOnInstances.lean) | Instantiate both course-of-values computation rules at arbitrary universes. A concrete interface packages the proved lookup and equation facts and is preserved by checked extensions. |
 | [NatCasesReduction.lean](../Research/NatCasesReduction.lean), [NatCasesInstances.lean](../Research/NatCasesInstances.lean), [NatCasesChecks.lean](../Research/NatCasesChecks.lean) | Derive both native case-analysis equations from primitive recursion, instantiate them at arbitrary universes, and check the closed equations with the native kernel. |
 | [NatMatcherReduction.lean](../Research/NatMatcherReduction.lean) | Derive zero and successor computation for the shared native arithmetic matcher, with its name and result universe explicit. |
+| [NatArithmeticWorkerReduction.lean](../Research/NatArithmeticWorkerReduction.lean) | Derive unfolding and both matcher branch selections once for the shared compiled worker shape; native addition and multiplication instantiate its checked syntax and branch typing. |
+| [NatMulWorkerReduction.lean](../Research/NatMulWorkerReduction.lean), [NatMulReduction.lean](../Research/NatMulReduction.lean), [NatMulChecks.lean](../Research/NatMulChecks.lean) | Derive both complete native multiplication computation equations and independently compare them with the native kernel. |
+| [ArithmeticMultiplicationRecursion.lean](../Research/ArithmeticMultiplicationRecursion.lean), [ArithmeticMultiplicationOne.lean](../Research/ArithmeticMultiplicationOne.lean) | Admit checked equality proofs of multiplication computation, supply mulZero and mulOne, and preserve all previous witnesses. |
 | [NatAddWorkerReduction.lean](../Research/NatAddWorkerReduction.lean), [NatAddReduction.lean](../Research/NatAddReduction.lean) | Derive both native addition computation equations by composing wrapper, course-of-values, matcher, and worker reductions. |
 | [NatArithmeticHistoryReduction.lean](../Research/NatArithmeticHistoryReduction.lean) | Identify the compiled worker's history projection with the preceding course-of-values call, including its expanded history type and universe conversion. |
 | [ArithmeticAdditionRecursion.lean](../Research/ArithmeticAdditionRecursion.lean), [NatAddChecks.lean](../Research/NatAddChecks.lean) | Admit a checked opaque successor equality for reuse in arithmetic proofs; independently compare both complete computation equations with the native kernel. |
@@ -455,8 +458,10 @@ target proof. Untypable expressions cannot serve as the witness.
    `ArithmeticTrichotomy.ltTri`, `ArithmeticIrreflexivity.ltIrrefl`, and
    `ArithmeticAdditionZero.addZero`, `ArithmeticAdditionLaws.addAssoc`, and
    `ArithmeticAdditionLaws.addComm`, `ArithmeticAdditionOrder.addLtAdd`, and
-   `ArithmeticAdditionExistence.addEqOfLt` supply eleven actual object-theory witnesses,
-   leaving the six multiplication axioms.
+   `ArithmeticAdditionExistence.addEqOfLt`, `ArithmeticMultiplicationRecursion.mulZero`,
+   and `ArithmeticMultiplicationOne.mulOne` supply thirteen actual object-theory witnesses.
+   Multiplication associativity, commutativity, positive-factor monotonicity, and
+   distributivity remain.
    `ArithmeticAdditionOne` supplies the checked `Nat.add_one` bridge.
    Native kernel checks of all translations remain separate evidence.
    `ArithmeticStrength.isigma_one` then supplies
@@ -466,7 +471,7 @@ For a fixed core environment, `independent_arithmetic_of_obligations` completes
 the argument once its obligations are supplied. `ExtensionBridge.independent_of_finite_base`
 now also completes it for all histories of the supported rules, given its explicit
 initial-interface facts and arithmetic witnesses. The initial-interface record
-is now constructed for ClassicalBase.objects. Six multiplication witnesses still need construction, and the admission relation must
+is now constructed for ClassicalBase.objects. Four multiplication witnesses still need construction, and the admission relation must
 cover full Lean inductives. The intended final theorem retains target consistency as its
 sole mathematical assumption; it does not establish that consistency internally.
 

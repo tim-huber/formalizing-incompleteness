@@ -45,16 +45,20 @@ include nat belowLookup in
 theorem header : worker.toVConstant.WF env := NatAddWorker.header nat belowLookup
 
 include nat zeroLookup belowLookup in
-private theorem zero_typed {Γ : List VExpr} :
+/-- The zero multiplication branch returns the checked zero constructor. -/
+theorem zero_typed {Γ : List VExpr} :
     env.HasType 0 Γ zeroBranch NatAddWorker.zeroBranchType :=
   VEnv.HasType.lam (number_type nat)
     (VEnv.HasType.lam (history_type_one nat belowLookup (by type_tac)) (by type_tac))
 
 include nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup addLookup in
-private theorem successor_typed {Γ : List VExpr}
+/-- The successor branch reads the preceding product and adds the other operand. -/
+theorem successor_body {Γ : List VExpr}
     (ordered : env.Ordered) (contextWF : OnCtx Γ (env.IsType 0))
     (equation : env.defeqs below.toDefEq) (recEquation : env.defeqs NatAdmission.succEquation) :
-    env.HasType 0 Γ succBranch NatAddWorker.succBranchType := by
+    env.HasType 0 (history (successor (.bvar 0)) :: number :: number :: Γ)
+      (.app (.app (.const ``Nat.add []) (.app (projection (.bvar 1) (.bvar 0)) (.bvar 2)))
+        (.bvar 2)) number := by
   have hctx : OnCtx (number :: number :: Γ) (env.IsType 0) :=
     ⟨⟨contextWF, _, number_type nat⟩, _, number_type nat⟩
   have hs : env.HasType 0 (number :: number :: Γ) (successor (.bvar 0)) number := by type_tac
@@ -69,7 +73,18 @@ private theorem successor_typed {Γ : List VExpr}
   have previous := VEnv.HasType.app hproj ha
   have hvalue := VEnv.HasType.app
     (VEnv.HasType.app (VEnv.HasType.const addLookup (ls := []) (U := 0) (by decide) rfl) previous) ha
-  exact VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam hhistory hvalue))
+  exact hvalue
+
+include nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup addLookup in
+/-- Abstract the operand, predecessor, and recursion history around the checked branch body. -/
+theorem successor_typed {Γ : List VExpr}
+    (ordered : env.Ordered) (contextWF : OnCtx Γ (env.IsType 0))
+    (equation : env.defeqs below.toDefEq) (recEquation : env.defeqs NatAdmission.succEquation) :
+    env.HasType 0 Γ succBranch NatAddWorker.succBranchType :=
+  VEnv.HasType.lam (number_type nat) (VEnv.HasType.lam (number_type nat)
+    (VEnv.HasType.lam (history_type_one nat belowLookup (by type_tac))
+      (successor_body nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup addLookup
+        ordered contextWF equation recEquation)))
 
 include nat zeroLookup succLookup recLookup punit pprod fstLookup belowLookup matcherLookup addLookup in
 theorem body (ordered : env.Ordered) (equation : env.defeqs below.toDefEq)

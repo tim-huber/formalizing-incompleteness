@@ -144,15 +144,17 @@ This remains a bounded step toward general admission. Ordering and well-typed
 equations alone do not establish consistency, and finite native comparisons do
 not establish a general correspondence theorem.
 
-The arithmetic branch has now constructed eleven of the seventeen PA-minus
+The arithmetic branch has now constructed thirteen of the seventeen PA-minus
 witnesses inside the modeled environment, without the extra object-arithmetic
 axioms: `zeroLe`, `zeroLtOne`, `ltTrans`, `oneLeOfZeroLt`,
 [`ltTri`](Research/ArithmeticTrichotomy.lean),
 [`ltIrrefl`](Research/ArithmeticIrreflexivity.lean),
 [`addZero`](Research/ArithmeticAdditionZero.lean),
 [`addAssoc` and `addComm`](Research/ArithmeticAdditionLaws.lean),
-[`addLtAdd`](Research/ArithmeticAdditionOrder.lean), and
-[`addEqOfLt`](Research/ArithmeticAdditionExistence.lean). Trichotomy uses nested induction;
+[`addLtAdd`](Research/ArithmeticAdditionOrder.lean),
+[`addEqOfLt`](Research/ArithmeticAdditionExistence.lean),
+[`mulZero`](Research/ArithmeticMultiplicationRecursion.lean), and
+[`mulOne`](Research/ArithmeticMultiplicationOne.lean). Trichotomy uses nested induction;
 irreflexivity uses predecessor cancellation and a zero discriminator whose computation
 is proved from the recursor equations. Both addition computation equations are derived from the actual
 compiled wrapper and worker. The successor equation has a
@@ -162,10 +164,13 @@ and equality transport. The [successor-as-addition-by-one bridge](Research/Arith
 is also proved and admitted under the interface's required name. Addition preserves
 strict order by induction; bounded differences are constructed by order induction
 with explicit existential elimination. All order-only and addition axioms are
-covered; the six multiplication witnesses remain.
+covered. Both native multiplication computation equations are now derived with
+the same worker-reduction mechanism, supplying multiplication by zero and one.
+Four witnesses remain: multiplication associativity, commutativity, strict
+monotonicity for a positive factor, and distributivity.
 The native course-of-values and case-analysis wrappers now have both computation
-equations derived inside the model and available at arbitrary universes, providing
-the next building blocks for addition and multiplication.
+equations derived inside the model and available at arbitrary universes, supporting
+the checked addition and multiplication computations.
 
 The [technical reference](docs/reference.md) preserves the full module inventory,
 induction construction, transfer argument, upstream specification gaps, and

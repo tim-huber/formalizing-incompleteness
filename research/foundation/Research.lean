@@ -18,6 +18,8 @@ import Research.ArithmeticCertificateInstance
 import Research.ArithmeticDifference
 import Research.ArithmeticInterface
 import Research.ArithmeticIrreflexivity
+import Research.ArithmeticMultiplicationOne
+import Research.ArithmeticMultiplicationRecursion
 import Research.ArithmeticOrderBase
 import Research.ArithmeticOrderSplit
 import Research.ArithmeticPositiveOne
@@ -124,6 +126,7 @@ import Research.NatAdmission
 import Research.NatAdmissionChecks
 import Research.NatArithmeticHistory
 import Research.NatArithmeticHistoryReduction
+import Research.NatArithmeticWorkerReduction
 import Research.NatBelowDefinition
 import Research.NatBelowInstances
 import Research.NatBelowReduction
@@ -140,9 +143,12 @@ import Research.NatLeAdmissionChecks
 import Research.NatLeInduction
 import Research.NatLtDefinition
 import Research.NatMatcherReduction
+import Research.NatMulChecks
 import Research.NatMulDefinition
 import Research.NatMulMatcher
+import Research.NatMulReduction
 import Research.NatMulWorker
+import Research.NatMulWorkerReduction
 import Research.NatOrderProofs
 import Research.NatPredecessor
 import Research.NatRecursorDefinitions
