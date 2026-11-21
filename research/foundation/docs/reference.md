@@ -270,6 +270,8 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [ArithmeticSuccessorOrder.lean](../Research/ArithmeticSuccessorOrder.lean), [ArithmeticOrderSplit.lean](../Research/ArithmeticOrderSplit.lean) | Derive successor monotonicity and split non-strict order into equality or a successor inequality, using body-checked induction. Their exported proof bodies are checked directly by beta_type, including predicate conversion under function binders. |
 | [ArithmeticPositiveOne.lean](../Research/ArithmeticPositiveOne.lean) | Supply oneLeOfZeroLt in Foundation's exact normal form, with a six-declaration safe history and preservation of the three earlier witnesses. No extra object-arithmetic axioms are used. |
 | [ArithmeticTrichotomy.lean](../Research/ArithmeticTrichotomy.lean) | Prove strict successor monotonicity and zero/successor comparison cases, then use nested natural-number induction to supply ltTri. Preserve all four earlier witnesses in the extended environment. |
+| [NatZeroTest.lean](../Research/NatZeroTest.lean), [NatPredecessor.lean](../Research/NatPredecessor.lean) | Admit a constructor discriminator and predecessor; derive both computation cases from the stored recursor equations, then check their proof bodies. |
+| [ArithmeticIrreflexivity.lean](../Research/ArithmeticIrreflexivity.lean) | Prove predecessor monotonicity, successor cancellation, and exclusion of successor bounds at zero; derive ltIrrefl by induction and preserve the earlier five witnesses. |
 | [ProductReduction.lean](../Research/ProductReduction.lean) | Derive native PProd.fst computation on a constructor from its definition, casesOn, and the stored recursor equation. Instantiate the rule at arbitrary universes and typed arguments, including the concrete product environment; this is needed for the arithmetic recursion implementation. |
 | [Audit.lean](../Research/Audit.lean), [audit_all.py](../scripts/audit_all.py) | Named-result checks plus automatic discovery and axiom auditing of every research module, including private/generated declarations and modules missing from the umbrella import. |
 
@@ -438,7 +440,10 @@ target proof. Untypable expressions cannot serve as the witness.
    `Eq.ndrec`. `PeanoMinusBase.Proofs` lists seventeen arithmetic sentences.
    `NatOrderProofs.zeroLtOne`, `ArithmeticOrderBase.zeroLe`, and
    `ArithmeticTransitivity.ltTrans`, `ArithmeticPositiveOne.oneLeOfZeroLt`, and
-   `ArithmeticTrichotomy.ltTri` supply five actual object-theory witnesses, leaving twelve; native kernel checks of all translations remain separate evidence. `ArithmeticStrength.isigma_one` then supplies
+   `ArithmeticTrichotomy.ltTri`, and `ArithmeticIrreflexivity.ltIrrefl` supply six
+   actual object-theory witnesses, leaving eleven involving addition or multiplication.
+   Native kernel checks of all translations remain separate evidence.
+   `ArithmeticStrength.isigma_one` then supplies
    the full IΣ₁ axiom obligation.
 
 For a fixed core environment, `independent_arithmetic_of_obligations` completes

@@ -10,6 +10,7 @@ import Research.ArithmeticAxiomCoreChecks
 import Research.ArithmeticAxiomExtensions
 import Research.ArithmeticCertificateInstance
 import Research.ArithmeticInterface
+import Research.ArithmeticIrreflexivity
 import Research.ArithmeticOrderBase
 import Research.ArithmeticOrderSplit
 import Research.ArithmeticPositiveOne
@@ -124,8 +125,10 @@ import Research.NatMulDefinition
 import Research.NatMulMatcher
 import Research.NatMulWorker
 import Research.NatOrderProofs
+import Research.NatPredecessor
 import Research.NatRecursorDefinitions
 import Research.NatRecursorReduction
+import Research.NatZeroTest
 import Research.NativeArithmeticChecks
 import Research.NativeDeclarationData
 import Research.NegationTranslation

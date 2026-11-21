@@ -69,9 +69,9 @@ introduces a fresh unary datatype and then uses its recursor in a checked defini
 
 - **Complete the standard-Lean application.** Finish the required declaration
   admission machinery, including general inductive admission, and the arithmetic
-  proofs for the intended standard environment. Five of the seventeen PA-minus
+  proofs for the intended standard environment. Six of the seventeen PA-minus
   base witnesses now have modeled proofs without the extra arithmetic axioms;
-  twelve and the successor/addition bridge remain.
+  eleven and the successor/addition bridge remain.
 - **Establish the intended correspondence.** Connect the formal target precisely
   to the Lean theory being claimed, beyond the finite native integration checks.
 - **Make the framework easier to reuse.** Improve interfaces, proof construction,
