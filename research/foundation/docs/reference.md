@@ -266,6 +266,9 @@ instances. Its Isabelle code is a methodological reference, not a Lean dependenc
 | [ArithmeticAxiomCoreChecks.lean](../Research/ArithmeticAxiomCoreChecks.lean) | Frozen-manifest equality, original endpoint type, and native-kernel checks of all 105 constant headers and 40 equations. |
 | [ArithmeticOrderBase.lean](../Research/ArithmeticOrderBase.lean) | Check and opaquely admit induction proofs of successor positivity and zeroLe. This supplies the second finite arithmetic witness and preserves zeroLtOne. |
 | [ArithmeticTransitivity.lean](../Research/ArithmeticTransitivity.lean) | Check inductive transitivity for Nat.le, derive strict transitivity, and use checked excluded middle to construct the exact NNF arithmetic axiom. Supply ltTrans and preserve zeroLe and zeroLtOne. |
+| [NatLeInduction.lean](../Research/NatLeInduction.lean) | Check a reusable endpoint-predicate wrapper for the dependent Nat.le recursor, performing the motive conversions once. |
+| [ArithmeticSuccessorOrder.lean](../Research/ArithmeticSuccessorOrder.lean), [ArithmeticOrderSplit.lean](../Research/ArithmeticOrderSplit.lean) | Derive successor monotonicity and split non-strict order into equality or a successor inequality, using body-checked induction. |
+| [ArithmeticPositiveOne.lean](../Research/ArithmeticPositiveOne.lean) | Supply oneLeOfZeroLt in Foundation's exact normal form, with a six-declaration safe history and preservation of the three earlier witnesses. No extra object-arithmetic axioms are used. |
 | [ProductReduction.lean](../Research/ProductReduction.lean) | Derive native PProd.fst computation on a constructor from its definition, casesOn, and the stored recursor equation. Instantiate the rule at arbitrary universes and typed arguments, including the concrete product environment; this is needed for the arithmetic recursion implementation. |
 | [Audit.lean](../Research/Audit.lean), [audit_all.py](../scripts/audit_all.py) | Named-result checks plus automatic discovery and axiom auditing of every research module, including private/generated declarations and modules missing from the umbrella import. |
 
@@ -433,8 +436,8 @@ target proof. Untypable expressions cannot serve as the witness.
    that construction. All equality axioms are now derived from `Eq.refl` and
    `Eq.ndrec`. `PeanoMinusBase.Proofs` lists seventeen arithmetic sentences.
    `NatOrderProofs.zeroLtOne`, `ArithmeticOrderBase.zeroLe`, and
-   `ArithmeticTransitivity.ltTrans` supply three actual object-theory witnesses,
-   leaving fourteen; native kernel checks of all translations remain separate evidence. `ArithmeticStrength.isigma_one` then supplies
+   `ArithmeticTransitivity.ltTrans`, and `ArithmeticPositiveOne.oneLeOfZeroLt`
+   supply four actual object-theory witnesses, leaving thirteen; native kernel checks of all translations remain separate evidence. `ArithmeticStrength.isigma_one` then supplies
    the full IΣ₁ axiom obligation.
 
 For a fixed core environment, `independent_arithmetic_of_obligations` completes

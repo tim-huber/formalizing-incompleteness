@@ -11,7 +11,10 @@ import Research.ArithmeticAxiomExtensions
 import Research.ArithmeticCertificateInstance
 import Research.ArithmeticInterface
 import Research.ArithmeticOrderBase
+import Research.ArithmeticOrderSplit
+import Research.ArithmeticPositiveOne
 import Research.ArithmeticStrength
+import Research.ArithmeticSuccessorOrder
 import Research.ArithmeticSupport
 import Research.ArithmeticTransitivity
 import Research.Audit
@@ -114,6 +117,7 @@ import Research.NatBrecOnDefinition
 import Research.NatBrecOnGo
 import Research.NatLeAdmission
 import Research.NatLeAdmissionChecks
+import Research.NatLeInduction
 import Research.NatLtDefinition
 import Research.NatMulDefinition
 import Research.NatMulMatcher
