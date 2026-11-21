@@ -5,6 +5,8 @@ import Research.AdmissionChecks
 import Research.AdmissionComputability
 import Research.AdmissionHistory
 import Research.AdmissionRenaming
+import Research.ArithmeticAdditionLaws
+import Research.ArithmeticAdditionOne
 import Research.ArithmeticAdditionRecursion
 import Research.ArithmeticAdditionZero
 import Research.ArithmeticAxiomCore
@@ -54,6 +56,7 @@ import Research.DiaconescuPrelude
 import Research.EnvironmentRenaming
 import Research.EnvironmentSignatures
 import Research.EqualityAxioms
+import Research.EqualityCombinators
 import Research.EqualityCongruence
 import Research.EqualityRules
 import Research.ExcludedMiddle
