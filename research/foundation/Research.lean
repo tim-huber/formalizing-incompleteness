@@ -118,7 +118,11 @@ import Research.NatBelowReduction
 import Research.NatBrecOnChecks
 import Research.NatBrecOnDefinition
 import Research.NatBrecOnGo
+import Research.NatBrecOnInstances
 import Research.NatBrecOnReduction
+import Research.NatCasesChecks
+import Research.NatCasesInstances
+import Research.NatCasesReduction
 import Research.NatLeAdmission
 import Research.NatLeAdmissionChecks
 import Research.NatLeInduction
