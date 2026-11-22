@@ -1,110 +1,115 @@
-# A Sentence This Lean Core Cannot Decide
+# A sentence this Lean core can’t decide
 
-> For every proof of this sentence, there is a proof of its negation with a smaller code number.
+In this project, 16,515 encodes a one-step proof of “true.” Once proofs have
+numbers, a sentence about numbers can say something curious about itself.
 
-Call that sentence **R**. This repository defines R as a formula about natural
-numbers. Lean checks a theorem about a modeled Lean core: **if the core is
-consistent, it can prove neither R nor its negation**, even when a proof
-introduces new definitions, theorems, or inductive types under the model's
-supported rules. Here, consistency means that no such finite history produces
-a proof of falsehood. The same R works across all those histories.
+> If a number encodes a proof of me, some smaller number encodes a proof that I’m false.
 
-The sentence itself is defined without assuming consistency.
-[Definition of R](Research/RosserSentence.lean#L21) ·
-[What R says](Research/RosserSentence.lean#L32) ·
-[Independence proof](Research/RosserSentence.lean#L47)
+Call that sentence **R**. We used Lean, a proof assistant, to check a theorem
+about a mathematical model of its core rules. **If the modeled core is
+consistent, it can prove neither R nor its negation.**
 
-## How can a number be a proof?
+You’re allowed to introduce definitions, prove helper lemmas, and build certain
+inductive types along the way. The same R works for every finite sequence of
+declarations the model allows. *Consistent* means that none of those sequences
+lets you prove `False`. Extending the result to every proof accepted by the
+standard Lean executable would require a separate theorem.
 
-Start with the one-step proof of **⊤**, the proposition “true.” Here are the
-actual numbers in the arithmetic proof encoding used by R:
+[Read the definition of R](Research/RosserSentence.lean#L21) ·
+[Jump to the independence theorem](Research/RosserSentence.lean#L47)
 
-| What is encoded | How the code is built | Code |
-| --- | --- | ---: |
-| The formula ⊤ | Pair its formula tag 2 with 0, then add 1 | 7 |
-| The set containing just ⊤ | Set bit 7, giving 2⁷ | 128 |
-| The proof “conclude ⊤ by the truth rule” | Pair 128 with the rule data `pair(1, 0) = 2`, then add 1 | 16,515 |
+## Why “some smaller number”?
 
-For these pairs the first entry is the larger one, so the pairing function is
-`pair(a, b) = a² + a + b`. The last line is 128² + 128 + 2 + 1.
-Lean checks that 16,515 is a proof of ⊤ in this encoding. “Smaller” in R
-compares numbers like this, regardless of when a proof was discovered.
-[Check the example in Lean](Research/RosserSentence.lean#L64)
+R counts proofs in an arithmetic theory that reaches exactly the same
+conclusions about numbers as the core. Each proof has a numerical code.
+A proof you find tomorrow could have a smaller code than one you found today.
 
-## How does R refer to itself?
+**Try proving R.** Suppose you succeed and your proof has number *p*. The
+theory can check that *p* really is a proof of R. If the theory is consistent,
+there’s no proof of the opposite. To refute R, though, the theory only needs
+to check the numbers below *p*. There are finitely many, and each one fails to
+encode a proof of the opposite. Now the theory has a counterexample to R, so
+it can prove both sides.
 
-A formula has a code too. Start with the property of a number *x* that says
-“every proof of the sentence coded by *x* has a smaller proof of its negation.”
-The diagonal construction produces a sentence R for which arithmetic proves
-that R is equivalent to this property applied to **R's own code**. That
-equivalence is what the quote at the top means.
+**Try proving the opposite.** Say your proof that R is false has number *q*.
+By consistency, none of the numbers from 0 through *q* encodes a proof of R.
+The theory can check that finite list. What about a number *larger* than *q*?
+If it encodes a proof of R, then *q* is already the smaller proof of the
+opposite that R promises. That covers every number, so the theory can prove R
+as well.
 
-The proofs R counts are first-order arithmetic derivations. The project forms
-an arithmetic theory from exactly the arithmetic statements the modeled core
-proves, then uses an equivalent presentation with effectively checkable axioms
-(the Craig construction). The two presentations prove the same arithmetic
-sentences. This is how a formula that compares numbers tells us something about
-closed proof terms in the core.
+Either proof would break consistency. And there’s a nice twist. Under the
+same assumption, **R is true in the ordinary natural numbers**. No number
+encodes a proof of R, so no number is a counterexample to what R says.
 
-## Why can neither side win?
+## Where did 16,515 come from?
 
-Suppose the arithmetic theory is consistent.
+Take the rule that lets you conclude “true” (written ⊤) in one step. Its proof
+number records both the conclusion and which rule you used.
 
-- If it proved R with code *p*, it could check that *p* is a proof. Consistency
-  means there is no proof of ¬R, so every code below *p* fails that check.
-  Arithmetic can verify this finite list. It would therefore prove ¬R as well.
-- If it proved ¬R with code *q*, consistency means there is no proof of R with
-  code at most *q*. Arithmetic can verify that finite list too. For every
-  larger candidate code, *q* itself is already a smaller proof of ¬R. Those
-  two facts establish exactly what R says, so the theory would also prove R.
+| Part of the proof | How it gets a number |
+| --- | --- |
+| The formula ⊤ | Its tag is 2. Pairing that with 0 and adding 1 gives 7. |
+| The conclusion containing just ⊤ | The encoding switches on bit 7, giving 2⁷ = 128. |
+| The whole proof | The rule contributes 2. Pairing 128 with 2 and adding 1 gives 128² + 128 + 2 + 1 = **16,515**. |
 
-Both possibilities contradict consistency. The [transfer theorem](Research/Transfer.lean)
-connects arithmetic provability back to the modeled core, including its negation.
-The Rosser argument comes from [Foundation](https://github.com/FormalizedFormalLogic/Foundation/blob/fbcfee52cb4a892087fa978366282a9ebd844f29/Foundation/FirstOrder/Incompleteness/RosserProvability.lean).
+You can hand that number back to the arithmetic proof system used by R. Lean
+checks that it really does encode a proof of ⊤. [See the worked proof](Research/RosserSentence.lean#L64).
 
-## What counts as a proof?
+## How does “me” get into a formula?
 
-Lean checks this result *about* a formal system described in Lean. Inside the
-modeled system, a proof is a closed term with the required type after a finite
-history of permitted declarations. A history can add checked definitions,
-opaque theorems, quotients, and the inductive declarations covered by the
-model. The result ranges over every such history, including the empty one.
-It makes no claim about all proofs accepted by the standard Lean executable.
-[Provability](Research/ExtensionArithmetic.lean) · [Declaration rules](Research/SafeAdmission.lean)
+Formulas get numbers too. Start with a formula about a number *x*. It says
+that every proof of the sentence numbered *x* has a smaller proof of its
+negation. A construction called **diagonalization** gives us a sentence R that
+arithmetic proves equivalent to that formula applied to **R’s own number**.
+We can write down R before making any assumption about consistency.
+[Fixed-point proof](Research/RosserSentence.lean#L25) · [Exact meaning in the natural numbers](Research/RosserSentence.lean#L32)
 
-The arithmetic starts in a concrete finite environment. The core derives the
-arithmetic facts needed by the Rosser argument there, including induction.
-Numerical certificates capture exactly which arithmetic translations have
-proofs in a supported history. The bridge uses those facts to apply
-Foundation’s Gödel–Rosser theorem to the core’s arithmetic consequences.
-[Arithmetic base](Research/DerivedArithmeticCore.lean) ·
-[Certificate theorem](Research/ExtensionArithmetic.lean#L71) ·
-[Extension bridge](Research/ExtensionBridge.lean)
+The smaller-proof argument is Rosser’s version of Gödel’s first incompleteness
+theorem. This repo connects that argument to the modeled core. It shows that
+the core can do the arithmetic the argument needs, including induction. It
+also gives a way to check a core proof together with the declarations it uses.
+For each arithmetic sentence, Lean proves that some numerical certificate
+passes this check exactly when the core can prove its translation.
+Craig’s construction then gives us
+an arithmetic theory with checkable axioms and exactly the same arithmetic
+theorems. Its proofs are the ones R compares.
+[Arithmetic base](Research/DerivedArithmeticCore.lean) · [Declaration rules](Research/SafeAdmission.lean) · [Certificate theorem](Research/ExtensionArithmetic.lean#L71) · [Transfer to the core](Research/ExtensionBridge.lean)
 
 ## Check it yourself
 
-Install [elan](https://github.com/leanprover/elan), then run these commands
-from the repository root. The project pins Lean 4.35.0 and its library revisions.
+Install elan, the Lean toolchain manager, then run these commands from the
+repository root. The project pins Lean 4.35.0 and its dependencies.
+[Get elan](https://github.com/leanprover/elan).
 
 ```bash
-bash scripts/bootstrap.sh   # first checkout: fetch dependencies and compiled caches
+bash scripts/bootstrap.sh   # first checkout: fetch dependencies and build caches
 bash scripts/check.sh       # build the proof, audit its axioms, and lint
 ```
 
-To build just the named result, run `lake build --wfail Research.RosserSentence`.
-In the Lean editor, `import Research.RosserSentence` and
-`#check VibeMath.Research.DerivedArithmeticExtensions.rosserSentence_independent`
-show its full statement. The [audit](scripts/Audit.lean) checks that every local
-proof module is imported by the named result and that the declarations depend
-only on the allowed host axioms: `propext`, `Classical.choice`, and `Quot.sound`.
+To see the three statements in your editor, paste this into a fresh Lean file
+in the project.
 
-## Sources and license
+```lean
+import Research.RosserSentence
 
-[Foundation](https://github.com/FormalizedFormalLogic/Foundation/tree/fbcfee52cb4a892087fa978366282a9ebd844f29)
-supplies the arithmetic proof encoding, diagonalization, and Rosser theorem.
-[Lean4Lean](https://github.com/digama0/lean4lean/tree/67f63b0c818920dfaed2ad07ccff187a6a8fe1e3)
-supplies the core syntax and typing relation. The vendored copy has a
-[provenance record](vendor/lean4lean/UPSTREAM.json) and a
-[compatibility patch](patches/lean4lean-v4.35.patch).
+open VibeMath.Research.DerivedArithmeticExtensions
+
+#check truthProofCode
+#check rosserSentence_meaning
+#check rosserSentence_independent
+```
+
+The audit checks that every local proof module contributes to the import tree
+of the named result. It also checks that their declarations use only three
+axioms of the host Lean system, `propext`, `Classical.choice`, and `Quot.sound`.
+[Audit script](scripts/Audit.lean)
+
+## Credits and license
+
+Foundation supplies the arithmetic proof encoding, diagonalization, and
+Rosser’s theorem. Lean4Lean supplies the core syntax and typing rules.
+[Foundation’s Rosser proof](https://github.com/FormalizedFormalLogic/Foundation/blob/fbcfee52cb4a892087fa978366282a9ebd844f29/Foundation/FirstOrder/Incompleteness/RosserProvability.lean) · [Lean4Lean](https://github.com/digama0/lean4lean/tree/67f63b0c818920dfaed2ad07ccff187a6a8fe1e3) · [Vendored revision](vendor/lean4lean/UPSTREAM.json) · [Compatibility patch](patches/lean4lean-v4.35.patch)
+
 This project used AI assistance to develop the model, proofs, and exposition.
-See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and attribution.
+[License](LICENSE) · [Attribution](NOTICE)
