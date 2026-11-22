@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/digama0/lean4lean",
+  "revision": "67f63b0c818920dfaed2ad07ccff187a6a8fe1e3",
+  "original_toolchain": "leanprover/lean4:v4.33.0-rc2",
+  "integration_toolchain": "leanprover/lean4:v4.35.0",
+  "scope": "Vendored snapshot; local patches are recorded in ../../patches/lean4lean-v4.35.patch. Only imported modules are validated.",
+  "modified_files": [
+    "Lean4Lean/Std/Basic.lean",
+    "Lean4Lean/Theory/VExpr.lean",
+    "Lean4Lean/Verify/Axioms.lean",
+    "Lean4Lean/Verify/NormLt.lean",
+    "Lean4Lean/Verify/LevelStd.lean",
+    "Lean4Lean/Verify/Level.lean",
+    "Lean4Lean/Theory/Meta.lean"
+  ],
+  "patch_sha256": "5a4052f4b8eeb046ffd7e542415c00426f7bbcfb615b4dff3aed1b636adbb80c",
+  "proof_changes": "Replace Std.TreeMap.all_eq_all_toList and any_eq_any_toList axioms with checked proofs. Other changes update deprecated proof-lemma names for Lean 4.35. Restrict the vdefeq quotation left-hand parser to precedence 51 so imported congruence notation cannot consume its equation separator; the elaborator and generated data are unchanged."
+}

@@ -1,7 +1,7 @@
 # Lean dependencies and generated builds (at any package depth).
 .lake/
 
-# Local presentation experiments and editor/OS caches.
+# Local release archives and editor/OS caches.
 /outputs/
 .DS_Store
 __pycache__/

@@ -1,224 +1,110 @@
-# Formalizing Incompleteness
+# A Sentence This Lean Core Cannot Decide
 
-**A Lean research project on the limits of formal proof.**
+> For every proof of this sentence, there is a proof of its negation with a smaller code number.
 
-The goal is to formalize **generic incompleteness in Lean**: a reusable framework
-for showing that suitably expressive, effectively presented, consistent formal
-systems cannot decide every statement in their language. We want the encodings,
-proof rules, and hypotheses to be explicit enough to check—and clear enough to
-understand.
+Call that sentence **R**. This repository defines R as a formula about natural
+numbers. Lean checks a theorem about a modeled Lean core: **if the core is
+consistent, it can prove neither R nor its negation**, even when a proof
+introduces new definitions, theorems, or inductive types under the model's
+supported rules. Here, consistency means that no such finite history produces
+a proof of falsehood. The same R works across all those histories.
 
-This is an active, AI-assisted research project. It began with a small graph
-reachability exercise and a question about Gödel's theorem. The questions got
-bigger. The insistence on checking the proofs stayed.
+The sentence itself is defined without assuming consistency.
+[Definition of R](Research/RosserSentence.lean#L21) ·
+[What R says](Research/RosserSentence.lean#L32) ·
+[Independence proof](Research/RosserSentence.lean#L47)
 
-**Current status:** a general incompleteness-transfer theorem and several
-supporting constructions are checked. A fixed Lean4Lean core with arithmetic
-axioms and its supported declaration histories provide completed concrete case studies.
-The broader framework and its
-application to a full specification of Lean remain research in progress.
+## How can a number be a proof?
 
-## The research direction
+Start with the one-step proof of **⊤**, the proposition “true.” Here are the
+actual numbers in the arithmetic proof encoding used by R:
 
-The mathematical starting point is the Gödel–Rosser phenomenon:
+| What is encoded | How the code is built | Code |
+| --- | --- | ---: |
+| The formula ⊤ | Pair its formula tag 2 with 0, then add 1 | 7 |
+| The set containing just ⊤ | Set bit 7, giving 2⁷ | 128 |
+| The proof “conclude ⊤ by the truth rule” | Pair 128 with the rule data `pair(1, 0) = 2`, then add 1 | 16,515 |
 
-> A consistent, effectively axiomatized theory with enough arithmetic has a
-> statement that it can neither prove nor refute.
+For these pairs the first entry is the larger one, so the pairing function is
+`pair(a, b) = a² + a + b`. The last line is 128² + 128 + 2 + 1.
+Lean checks that 16,515 is a proof of ⊤ in this encoding. “Smaller” in R
+compares numbers like this, regardless of when a proof was discovered.
+[Check the example in Lean](Research/RosserSentence.lean#L64)
 
-Published formalizations already establish this mathematics. We build on that
-work to connect the general theorem to explicitly represented proof systems:
-what their expressions mean, what counts as a proof, how proofs can be
-enumerated, and how arithmetic is interpreted inside them.
+## How does R refer to itself?
 
-The intended outcome is a reusable route from a specified proof system to an
-incompleteness theorem, with the required conditions proved for each application.
-Lean's own formal foundations are a long-term application. The fixed arithmetic
-core is a milestone along that route, rather than the scope of the whole project.
+A formula has a code too. Start with the property of a number *x* that says
+“every proof of the sentence coded by *x* has a smaller proof of its negation.”
+The diagonal construction produces a sentence R for which arithmetic proves
+that R is equivalent to this property applied to **R's own code**. That
+equivalence is what the quote at the top means.
 
-## Completed subgoals
+The proofs R counts are first-order arithmetic derivations. The project forms
+an arithmetic theory from exactly the arithmetic statements the modeled core
+proves, then uses an equivalent presentation with effectively checkable axioms
+(the Craig construction). The two presentations prove the same arithmetic
+sentences. This is how a formula that compares numbers tells us something about
+closed proof terms in the core.
 
-Each item below is backed by Lean code. The scope column matters: a checked
-general theorem can still require substantial work to instantiate.
+## Why can neither side win?
 
-| Subgoal | What is checked | Scope |
-| --- | --- | --- |
-| Apply published incompleteness | [Peano arithmetic is incomplete](research/foundation/Research/Published.lean). | Reuses Foundation's theorem and its PA instance. |
-| Build a generic transfer theorem | [Transfer incompleteness to a target proof system](research/foundation/Research/Transfer.lean) through its arithmetic consequences. | Requires an arithmetic bridge, effective enumeration, arithmetic strength, and consistency. |
-| Translate arithmetic and its proofs | [Syntax](research/foundation/Research/LeanSyntax.lean), [substitution](research/foundation/Research/Substitution.lean), [deduction](research/foundation/Research/DerivationTranslation.lean), and [induction](research/foundation/Research/SourceInduction.lean). | Derived in the formal core under explicit environment/interface assumptions. |
-| Establish effective enumeration | [Computable numerical certificates](research/foundation/Research/ArithmeticCertificateInstance.lean) capture all arithmetic proofs in a finite core environment. | Both soundness and completeness are proved; certificates lose no derivations. |
-| Complete a concrete application | [Conditional incompleteness of a fixed Lean4Lean core](research/foundation/Research/ArithmeticAxiomCore.lean) with explicit arithmetic axioms. | Every construction is supplied; consistency is the sole remaining hypothesis. |
-| Extend the argument beyond one environment | [Conditional incompleteness over supported declaration histories](research/foundation/Research/ExtensionBridge.lean). | Covers the implemented admission rules, with explicit initial-interface, arithmetic, and consistency assumptions. |
-| Generate restricted inductive packages | [Polymorphic wrappers](research/foundation/Research/WrapperAdmissionChecker.lean) and [recursive unary types](research/foundation/Research/UnaryInductiveChecker.lean), with generated dependent recursors and computation equations. | Integrated into histories, effective enumeration, renaming, and replay; general, indexed, and mutual inductives remain open. |
-| Complete an extensible application | [Conditional incompleteness across all supported histories](research/foundation/Research/ArithmeticAxiomExtensions.lean) starting from the fixed arithmetic core. | Consistency of the entire extension system is the sole hypothesis, including histories that introduce either supported inductive schema and use it in later definitions. |
+Suppose the arithmetic theory is consistent.
 
-The concrete case study returns a **well-typed arithmetic proposition** with no
-proof of either it or its negation in the specified system. Its eighteen added
-axioms are object-system data, distinct from the host Lean axioms used to check
-the metatheorem. The [research overview](research/foundation/README.md) explains
-this result; the [exact axiom manifest](research/foundation/docs/reference.md#exact-scope-of-the-fixed-system)
-defines its boundaries.
+- If it proved R with code *p*, it could check that *p* is a proof. Consistency
+  means there is no proof of ¬R, so every code below *p* fails that check.
+  Arithmetic can verify this finite list. It would therefore prove ¬R as well.
+- If it proved ¬R with code *q*, consistency means there is no proof of R with
+  code at most *q*. Arithmetic can verify that finite list too. For every
+  larger candidate code, *q* itself is already a smaller proof of ¬R. Those
+  two facts establish exactly what R says, so the theory would also prove R.
 
-The extension result quantifies over **every finite permitted declaration history**.
-Its consistency assumption covers that whole growing system; consistency of the
-starting environment alone is not enough. A [checked example](research/foundation/Research/WrapperHistoryChecks.lean)
-introduces a wrapper and then defines a value containing a natural number. A
-[recursive example](research/foundation/Research/UnaryInductiveHistoryChecks.lean)
-introduces a fresh unary datatype and then uses its recursor in a checked definition.
+Both possibilities contradict consistency. The [transfer theorem](Research/Transfer.lean)
+connects arithmetic provability back to the modeled core, including its negation.
+The Rosser argument comes from [Foundation](https://github.com/FormalizedFormalLogic/Foundation/blob/fbcfee52cb4a892087fa978366282a9ebd844f29/Foundation/FirstOrder/Incompleteness/RosserProvability.lean).
 
-## Open work
+## What counts as a proof?
 
-- **Complete the standard-Lean application.** Finish the required declaration
-  admission machinery, including general inductive admission, and the arithmetic
-  proofs for the intended standard environment. Thirteen of the seventeen PA-minus
-  base witnesses now have modeled proofs without the extra arithmetic axioms;
-  four multiplication witnesses remain. The successor/addition bridge is also proved.
-- **Establish the intended correspondence.** Connect the formal target precisely
-  to the Lean theory being claimed, beyond the finite native integration checks.
-- **Make the framework easier to reuse.** Improve interfaces, proof construction,
-  and examples so further applications can share the same argument.
+Lean checks this result *about* a formal system described in Lean. Inside the
+modeled system, a proof is a closed term with the required type after a finite
+history of permitted declarations. A history can add checked definitions,
+opaque theorems, quotients, and the inductive declarations covered by the
+model. The result ranges over every such history, including the empty one.
+It makes no claim about all proofs accepted by the standard Lean executable.
+[Provability](Research/ExtensionArithmetic.lean) · [Declaration rules](Research/SafeAdmission.lean)
 
-We have not proved incompleteness of all standard Lean, proved our target core's
-consistency, or extracted a readable explicit independent sentence. Consistency
-remains an explicit hypothesis in the target-system results. The
-[technical reference](research/foundation/docs/reference.md#remaining-mathematical-work)
-records the outstanding mathematical work in detail.
+The arithmetic starts in a concrete finite environment. The core derives the
+arithmetic facts needed by the Rosser argument there, including induction.
+Numerical certificates capture exactly which arithmetic translations have
+proofs in a supported history. The bridge uses those facts to apply
+Foundation’s Gödel–Rosser theorem to the core’s arithmetic consequences.
+[Arithmetic base](Research/DerivedArithmeticCore.lean) ·
+[Certificate theorem](Research/ExtensionArithmetic.lean#L71) ·
+[Extension bridge](Research/ExtensionBridge.lean)
 
-## The argument in one picture
+## Check it yourself
 
-For a target system T with a suitable arithmetic translation:
-
-```text
-Assume T is consistent
-                  │
-                  ▼
-Collect the arithmetic sentences whose translations T proves
-                  │
-                  ▼
-Prove effective enumeration, arithmetic strength,
-and consistency of that arithmetic theory
-                  │
-                  ▼
-Apply Foundation's published Gödel–Rosser theorem
-                  │
-                  ▼
-Transfer an independent arithmetic sentence back to T
-```
-
-Lean checks the argument **about T**. What counts as a proof **inside T** is part
-of the target's specification. In our Lean-core application, it is a closed term
-in Lean4Lean's formal typing relation. Keeping these two levels separate is
-essential.
-
-## Where to start reading
-
-- **The main idea:** [Transfer.lean](research/foundation/Research/Transfer.lean)
-  is the compact mathematical center of the project.
-- **The concrete milestone:** [ArithmeticAxiomCore.lean](research/foundation/Research/ArithmeticAxiomCore.lean)
-  assembles the fixed environment and its incompleteness theorem.
-- **The extensible milestone:** [ArithmeticAxiomExtensions.lean](research/foundation/Research/ArithmeticAxiomExtensions.lean)
-  supplies the concrete starting interface for incompleteness across checked histories.
-- **The architecture:** the [research overview](research/foundation/README.md)
-  maps the main constructions; the [technical reference](research/foundation/docs/reference.md)
-  contains the full module inventory.
-- **A gentler introduction:** [FirstProof.lean](VibeMath/FirstProof.lean) and
-  [FourSix.lean](VibeMath/FourSix.lean) develop graph-reachability proofs.
-  [Incompleteness.lean](VibeMath/Incompleteness.lean) explores an abstract diagonal
-  argument and a counterexample showing why its hypotheses matter.
-
-## Run it
-
-You need Lean managed by `elan`/Lake; the research checks also use Python 3.
-The two packages pin different Lean versions, so run commands in the indicated
-directory.
-
-**Learning examples — Lean 4.24.0:**
+Install [elan](https://github.com/leanprover/elan), then run these commands
+from the repository root. The project pins Lean 4.35.0 and its library revisions.
 
 ```bash
-lake build --wfail
+bash scripts/bootstrap.sh   # first checkout: fetch dependencies and compiled caches
+bash scripts/check.sh       # build the proof, audit its axioms, and lint
 ```
 
-**Research — Lean 4.35.0, first build:**
+To build just the named result, run `lake build --wfail Research.RosserSentence`.
+In the Lean editor, `import Research.RosserSentence` and
+`#check VibeMath.Research.DerivedArithmeticExtensions.rosserSentence_independent`
+show its full statement. The [audit](scripts/Audit.lean) checks that every local
+proof module is imported by the named result and that the declarations depend
+only on the allowed host axioms: `propext`, `Classical.choice`, and `Quot.sound`.
 
-```bash
-cd research/foundation
-bash scripts/bootstrap.sh
-bash scripts/check.sh
-```
+## Sources and license
 
-The first research build downloads pinned dependencies and compiled caches;
-allow several gigabytes of disk space. Subsequent checks reuse those caches.
-
-**Check both packages from the repository root:**
-
-```bash
-bash scripts/check.sh
-```
-
-The checks build with warnings treated as failures, audit every research module
-for unexpected host axioms, check the fixed-core dependency boundary, and verify
-that the refactored environment and endpoint match the original specification.
-They also check aggregate imports and run Batteries' library linters. Public
-definitions are documented; the only linter exceptions concern compiler-generated
-instance names, with the reasons recorded in the [check notes](research/foundation/scripts/README.md).
-The only permitted host axiom dependencies are `propext`, `Classical.choice`, and
-`Quot.sound`. An axiom audit does not discharge explicit theorem hypotheses.
-
-## Quality and contributions
-
-We take guidance from CSLib and cslib-frontier: reusable APIs, readable proofs,
-and careful review of what a theorem actually says. The
-[standards comparison](docs/quality.md) describes the checks we enforce and the
-remaining gaps. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and
-[CODESTYLE.md](CODESTYLE.md) for Lean conventions. GitHub Actions is configured
-to run the checks on pushes and pull requests.
-
-## Repository map
-
-```text
-VibeMath/                         Small, readable learning examples
-research/foundation/Research/     Formalization and kernel integration checks
-research/foundation/docs/         Detailed mathematical and module reference
-research/foundation/vendor/       Pinned Lean4Lean source and original notices
-research/foundation/patches/      Recorded compatibility patches
-research/scratch/                Unfinished work, excluded from Lean builds
-scripts/                         Whole-project checks and secret scanning
-```
-
-`.lake/` directories contain reproducible dependency/build caches. `outputs/`
-contains local presentation experiments. Both are ignored; neither is needed
-in a source distribution.
-
-The `VibeMath` directory, package names, and Lean namespaces retain the name of
-the original learning project.
-
-## Secret checks
-
-With [Gitleaks](https://github.com/gitleaks/gitleaks) installed:
-
-```bash
-bash scripts/check-secrets.sh
-```
-
-This scans the working tree, including vendored source and scratch files, with
-findings redacted. It excludes dependency/build caches and Git metadata; if this
-directory has its own Git repository, it also scans all local refs' history.
-The proof checks do not require Gitleaks.
-
-## Built on published work
-
-- [Foundation](https://github.com/FormalizedFormalLogic/Foundation) supplies the
-  formal arithmetic and Gödel–Rosser theorem.
-- [Lean4Lean](https://github.com/digama0/lean4lean) supplies the core expression
-  datatype and typing relation.
-- [Mathlib](https://github.com/leanprover-community/mathlib4) supplies mathematical
-  infrastructure through Foundation.
-
-We reuse these results rather than claiming a new proof of Gödel's theorem.
-Exact revisions, local patches, and third-party license information are linked
-in the [research overview](research/foundation/README.md#dependencies-and-provenance).
-
-## License
-
-Original code and documentation are licensed under [Apache-2.0](LICENSE).
-Third-party code retains its original licenses and attribution; see [NOTICE](NOTICE)
-and the [dependency provenance](research/foundation/README.md#dependencies-and-provenance).
+[Foundation](https://github.com/FormalizedFormalLogic/Foundation/tree/fbcfee52cb4a892087fa978366282a9ebd844f29)
+supplies the arithmetic proof encoding, diagonalization, and Rosser theorem.
+[Lean4Lean](https://github.com/digama0/lean4lean/tree/67f63b0c818920dfaed2ad07ccff187a6a8fe1e3)
+supplies the core syntax and typing relation. The vendored copy has a
+[provenance record](vendor/lean4lean/UPSTREAM.json) and a
+[compatibility patch](patches/lean4lean-v4.35.patch).
+This project used AI assistance to develop the model, proofs, and exposition.
+See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and attribution.

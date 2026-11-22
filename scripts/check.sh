@@ -2,7 +2,6 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-# Each package selects its own pinned toolchain.
-python3 scripts/check_imports.py
 lake build --wfail
-bash research/foundation/scripts/check.sh
+lake env lean -DwarningAsError=true scripts/Audit.lean
+lake lint
